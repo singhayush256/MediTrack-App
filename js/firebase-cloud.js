@@ -305,28 +305,33 @@ const CloudStorageService = {
 
 const CloudRunRestAPI = {
     async request(endpoint, method = "GET", body = null) {
-        const backendBase = "http://localhost:5000/api/v1";
+        const renderLiveUrl = "https://medinexa-backend-api.onrender.com/api/v1";
+        const localUrl = "http://localhost:5000/api/v1";
         
-        // Attempt fetch to Node.js backend if active
-        try {
-            const options = {
-                method: method,
-                headers: { "Content-Type": "application/json" }
-            };
-            if (body && (method === "POST" || method === "PUT")) {
-                options.body = JSON.stringify(body);
-            }
+        // Attempt fetch to live Render or local Express backend
+        const targetUrls = [renderLiveUrl, localUrl];
+        
+        for (const backendBase of targetUrls) {
+            try {
+                const options = {
+                    method: method,
+                    headers: { "Content-Type": "application/json" }
+                };
+                if (body && (method === "POST" || method === "PUT")) {
+                    options.body = JSON.stringify(body);
+                }
 
-            const response = await fetch(`${backendBase}${endpoint}`, options);
-            if (response.ok) {
-                const resData = await response.json();
-                console.log(`[Node.js REST Backend] ${method} ${backendBase}${endpoint}`, resData);
-                return { status: response.status, data: resData.data || resData, message: resData.message };
+                const response = await fetch(`${backendBase}${endpoint}`, options);
+                if (response.ok) {
+                    const resData = await response.json();
+                    console.log(`[Express REST Backend] ${method} ${backendBase}${endpoint}`, resData);
+                    return { status: response.status, data: resData.data || resData, message: resData.message };
+                }
+            } catch (err) {
+                // Try next endpoint URL
             }
-        } catch (err) {
-            // Backend offline, fallback to local storage
-            console.log(`[Local Fallback REST Engine] ${method} ${MEDITRACK_CLOUD_CONFIG.restEndpoint}${endpoint}`);
         }
+        console.log(`[Local Fallback REST Engine] ${method} ${MEDITRACK_CLOUD_CONFIG.restEndpoint}${endpoint}`);
 
         await new Promise(r => setTimeout(r, 200));
 
