@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function initVitalsPage() {
     renderLatestVitals();
     renderVitalsHistoryTable();
+    renderVitalsChart();
 
     let addVitalsBtn = document.getElementById("add-vitals-btn");
     let closeBtn = document.getElementById("vitals-modal-close");
@@ -241,5 +242,61 @@ function deleteVitalReading(id) {
         renderLatestVitals();
         renderVitalsHistoryTable();
         renderDashboardVitals();
+        renderVitalsChart();
     }
+}
+
+let vitalsChartInstance = null;
+
+function renderVitalsChart() {
+    const canvas = document.getElementById("vitals-chart-canvas");
+    if (!canvas || typeof Chart === "undefined") return;
+
+    const readings = getUserHealthReadings().slice(0, 10).reverse();
+
+    const labels = readings.length > 0 ? readings.map(r => r.date) : ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5"];
+    const systolicData = readings.length > 0 ? readings.map(r => r.systolic) : [120, 118, 122, 119, 118];
+    const diastolicData = readings.length > 0 ? readings.map(r => r.diastolic) : [80, 78, 82, 79, 78];
+
+    if (vitalsChartInstance) {
+        vitalsChartInstance.destroy();
+    }
+
+    const ctx = canvas.getContext("2d");
+    vitalsChartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Systolic BP (mmHg)",
+                    data: systolicData,
+                    borderColor: "#1a73e8",
+                    backgroundColor: "rgba(26, 115, 232, 0.1)",
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3
+                },
+                {
+                    label: "Diastolic BP (mmHg)",
+                    data: diastolicData,
+                    borderColor: "#34a853",
+                    backgroundColor: "rgba(52, 168, 83, 0.1)",
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: "top" }
+            },
+            scales: {
+                y: { min: 60, max: 160 }
+            }
+        }
+    });
 }

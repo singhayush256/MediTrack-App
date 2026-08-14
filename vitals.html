@@ -6,6 +6,7 @@
     <title>Health Vitals — MediTrack</title>
     <meta name="description" content="Record and track health vitals on MediTrack.">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         (function() {
             var theme = localStorage.getItem("meditrack_theme") || "light";
@@ -105,6 +106,20 @@
                 <div style="font-size: 16px; font-weight: 700; margin-bottom: 16px;">Latest Reading Summary</div>
                 <div class="metrics-row" id="latest-vitals-grid">
                     <!-- Populated dynamically by vitals.js -->
+                </div>
+            </section>
+
+            <!-- Interactive Health Vitals Trend Graph Surface -->
+            <section class="card" style="margin-bottom: 36px; padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <h2 style="font-size: 18px; font-weight: 800;">📈 Health Vitals Trend Visualizer</h2>
+                        <div style="font-size: 13px; color: var(--text-secondary);">Real-time systolic & diastolic blood pressure curves.</div>
+                    </div>
+                    <span class="badge badge-info">Chart.js Powered</span>
+                </div>
+                <div style="height: 240px; position: relative;">
+                    <canvas id="vitals-chart-canvas"></canvas>
                 </div>
             </section>
 

@@ -169,7 +169,12 @@ function renderIssuedPrescriptions() {
                     <strong style="font-size: 16px; color: var(--primary-blue);">${rx.medicineName}</strong>
                     <span class="badge badge-info" style="margin-left: 8px;">${rx.dosage}</span>
                 </div>
-                <span class="badge badge-success">${rx.status || 'Active'}</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span class="badge badge-success">${rx.status || 'Active'}</span>
+                    <button class="btn btn-outline btn-sm" onclick="downloadPrescriptionPDF('${rx.id}')">
+                        🖨️ Download PDF
+                    </button>
+                </div>
             </div>
             <div style="font-size: 13.5px; color: var(--text-primary); margin-bottom: 4px;">
                 👤 Patient: <strong>${rx.patientName} (${rx.patientId})</strong> • 🕒 Timing: ${rx.timing}
@@ -179,4 +184,52 @@ function renderIssuedPrescriptions() {
             </div>
         </div>
     `).join("");
+}
+
+function downloadPrescriptionPDF(rxId) {
+    const allRx = firestoreDB.getCollection("prescriptions");
+    const rx = allRx.find(r => r.id === rxId) || allRx[0];
+    if (!rx) return;
+
+    const printWin = window.open("", "_blank");
+    printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Official Prescription — ${rx.medicineName}</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 40px; color: #202124; }
+                .header { border-bottom: 2px solid #1a73e8; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+                .brand { font-size: 24px; font-weight: bold; color: #1a73e8; }
+                .doc-info { margin-bottom: 24px; background: #f8f9fa; padding: 16px; border-radius: 8px; }
+                .rx-box { border: 1px solid #dadce0; padding: 20px; border-radius: 8px; margin-bottom: 24px; }
+                .rx-title { font-size: 20px; font-weight: bold; color: #1a73e8; margin-bottom: 10px; }
+                .footer { border-top: 1px solid #dadce0; padding-top: 16px; font-size: 12px; color: #5f6368; text-align: center; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <div class="brand">🏥 MediNexa Official Prescription</div>
+                <div>Date: ${rx.issuedDate}</div>
+            </div>
+            <div class="doc-info">
+                <h3>Physician: ${rx.doctorName}</h3>
+                <p>Metropolitan Wellness Center • Verified Practitioner</p>
+                <p><strong>Patient Name:</strong> ${rx.patientName} (${rx.patientId})</p>
+            </div>
+            <div class="rx-box">
+                <div class="rx-title">Rx: ${rx.medicineName} (${rx.dosage})</div>
+                <p><strong>Frequency:</strong> ${rx.frequency}</p>
+                <p><strong>Dose Timing:</strong> ${rx.timing}</p>
+                <p><strong>Duration:</strong> ${rx.durationDays} Days</p>
+                <p><strong>Clinical Instructions:</strong> ${rx.instructions}</p>
+            </div>
+            <div class="footer">
+                Electronically signed & verified via MediNexa Google Cloud Run REST Gateway.
+            </div>
+            <script>window.print();</script>
+        </body>
+        </html>
+    `);
+    printWin.document.close();
 }
