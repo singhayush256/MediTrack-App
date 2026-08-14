@@ -4,8 +4,8 @@ services:
     env: node
     region: oregon
     plan: free
-    buildCommand: cd server && npm install
-    startCommand: cd server && node server.js
+    buildCommand: npm install --prefix server
+    startCommand: node server/server.js
     envVars:
       - key: PORT
         value: 5000
