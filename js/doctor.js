@@ -1,0 +1,182 @@
+/* 
+  MediTrack — Doctor Portal Module
+  Renders assigned patient roster, handles prescription issuance via Cloud Run REST API,
+  and displays clinical review logs.
+*/
+
+document.addEventListener("DOMContentLoaded", () => {
+    initDoctorPortal();
+});
+
+function initDoctorPortal() {
+    renderDoctorProfile();
+    renderPatientRoster();
+    renderIssuedPrescriptions();
+
+    const form = document.getElementById("issue-prescription-form");
+    if (form) {
+        form.addEventListener("submit", handleIssuePrescription);
+    }
+}
+
+function renderDoctorProfile() {
+    const doctor = FirebaseAuthService.getCurrentUser();
+    if (!doctor || doctor.role !== "Doctor") {
+        // Fallback display if viewing as non-doctor
+        const titleDisplay = document.getElementById("doctor-title-display");
+        if (titleDisplay) titleDisplay.textContent = "Dr. Sarah Smith, MD";
+        return;
+    }
+
+    const titleDisplay = document.getElementById("doctor-title-display");
+    const specDisplay = document.getElementById("doctor-spec-display");
+    const sidebarAvatar = document.getElementById("sidebar-user-avatar");
+    const sidebarName = document.getElementById("sidebar-user-name");
+    const sidebarStatus = document.getElementById("sidebar-user-status");
+
+    if (titleDisplay) titleDisplay.textContent = `${doctor.userName}, MD`;
+    if (specDisplay) specDisplay.textContent = `${doctor.specialization || 'General Medicine'} • ${doctor.hospital || 'MediTrack Health Network'}`;
+    if (sidebarAvatar) sidebarAvatar.textContent = "👨‍⚕️";
+    if (sidebarName) sidebarName.textContent = doctor.userName;
+    if (sidebarStatus) sidebarStatus.textContent = `Role: Doctor (${doctor.specialization || 'Cardiology'})`;
+}
+
+function renderPatientRoster() {
+    const tbody = document.getElementById("patient-roster-tbody");
+    if (!tbody) return;
+
+    const patients = [
+        {
+            id: "AYUSH001",
+            name: "Ayush",
+            age: 24,
+            blood: "O+",
+            score: 88,
+            vitals: "BP: 118/78 mmHg • Pulse: 72 bpm",
+            adherence: "92%"
+        },
+        {
+            id: "DEMO001",
+            name: "Demo User",
+            age: 30,
+            blood: "A+",
+            score: 82,
+            vitals: "BP: 124/82 mmHg • Sugar: 104 mg/dL",
+            adherence: "85%"
+        },
+        {
+            id: "STUDENT001",
+            name: "Student",
+            age: 21,
+            blood: "B+",
+            score: 90,
+            vitals: "BP: 115/75 mmHg • Weight: 68 kg",
+            adherence: "95%"
+        }
+    ];
+
+    tbody.innerHTML = patients.map(p => `
+        <tr>
+            <td style="font-weight: 700;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="background: var(--bg-hover); border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px;">👤</span>
+                    <span>${p.name}</span>
+                </div>
+            </td>
+            <td><code>${p.id}</code></td>
+            <td>${p.age} yrs • <span class="badge badge-info">${p.blood}</span></td>
+            <td><strong style="color: var(--health-green);">${p.score}/100</strong></td>
+            <td style="font-size: 13px; color: var(--text-secondary);">${p.vitals}</td>
+            <td><span class="badge badge-success">${p.adherence}</span></td>
+            <td>
+                <button class="btn btn-outline btn-sm" onclick="selectPatientForRx('${p.id}')">
+                    + Prescribe
+                </button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function selectPatientForRx(patientId) {
+    const select = document.getElementById("rx-patient-select");
+    if (select) {
+        select.value = patientId;
+        const formCard = document.getElementById("issue-prescription-form");
+        if (formCard) formCard.scrollIntoView({ behavior: "smooth" });
+    }
+}
+
+async function handleIssuePrescription(e) {
+    e.preventDefault();
+
+    const doctor = FirebaseAuthService.getCurrentUser() || { userName: "Dr. Sarah Smith", userId: "DR_SMITH" };
+    const patientId = document.getElementById("rx-patient-select").value;
+    const medName = document.getElementById("rx-med-name").value;
+    const dosage = document.getElementById("rx-dosage").value;
+    const frequency = document.getElementById("rx-frequency").value || "Daily as directed";
+    const timing = document.getElementById("rx-timing").value || "08:00 AM";
+    const durationDays = parseInt(document.getElementById("rx-duration").value) || 7;
+    const instructions = document.getElementById("rx-instructions").value || "Take with water as directed.";
+
+    const rxPayload = {
+        patientId: patientId,
+        patientName: patientId === "AYUSH001" ? "Ayush" : (patientId === "DEMO001" ? "Demo User" : "Student"),
+        doctorId: doctor.userId,
+        doctorName: doctor.userName,
+        medicineName: medName,
+        dosage: dosage,
+        frequency: frequency,
+        timing: timing,
+        durationDays: durationDays,
+        instructions: instructions,
+        issuedDate: new Date().toISOString().split("T")[0],
+        status: "Active"
+    };
+
+    const response = await CloudRunRestAPI.request("/prescriptions", "POST", rxPayload);
+
+    const statusMsg = document.getElementById("rx-status-msg");
+    if (statusMsg) {
+        statusMsg.textContent = "✓ Prescription Issued & Synced to Firestore!";
+        setTimeout(() => statusMsg.textContent = "", 4000);
+    }
+
+    // Reset Form
+    document.getElementById("rx-med-name").value = "";
+    document.getElementById("rx-dosage").value = "";
+    document.getElementById("rx-frequency").value = "";
+    document.getElementById("rx-timing").value = "";
+    document.getElementById("rx-instructions").value = "";
+
+    renderIssuedPrescriptions();
+}
+
+function renderIssuedPrescriptions() {
+    const container = document.getElementById("issued-prescriptions-list");
+    if (!container) return;
+
+    const allRx = firestoreDB.getCollection("prescriptions");
+
+    if (allRx.length === 0) {
+        container.innerHTML = `<div class="empty-state">No prescriptions issued yet.</div>`;
+        return;
+    }
+
+    container.innerHTML = allRx.map(rx => `
+        <div class="list-item" style="padding: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                <div>
+                    <strong style="font-size: 16px; color: var(--primary-blue);">${rx.medicineName}</strong>
+                    <span class="badge badge-info" style="margin-left: 8px;">${rx.dosage}</span>
+                </div>
+                <span class="badge badge-success">${rx.status || 'Active'}</span>
+            </div>
+            <div style="font-size: 13.5px; color: var(--text-primary); margin-bottom: 4px;">
+                👤 Patient: <strong>${rx.patientName} (${rx.patientId})</strong> • 🕒 Timing: ${rx.timing}
+            </div>
+            <div style="font-size: 12.5px; color: var(--text-secondary);">
+                👨‍⚕️ Prescribed by: ${rx.doctorName} • Duration: ${rx.durationDays} days • ${rx.instructions}
+            </div>
+        </div>
+    `).join("");
+}

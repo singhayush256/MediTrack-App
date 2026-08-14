@@ -26,15 +26,15 @@ const demoUsers = [
 const STORAGE_KEY_CURRENT_USER = "currentUserId";
 
 /**
- * Get the currently logged-in demo user object.
+ * Get the currently logged-in user object.
  * Returns null if no user is logged in.
  */
 function getCurrentUser() {
-    let activeUserId = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
-    if (!activeUserId) {
-        return null;
+    if (typeof FirebaseAuthService !== "undefined") {
+        return FirebaseAuthService.getCurrentUser();
     }
-    // Find matching user object in demoUsers array
+    let activeUserId = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
+    if (!activeUserId) return null;
     let matchedUser = demoUsers.find(user => user.userId === activeUserId);
     return matchedUser || null;
 }
@@ -44,6 +44,9 @@ function getCurrentUser() {
  * Saves active user ID to localStorage upon success.
  */
 function loginUser(userIdInput, passwordInput) {
+    if (typeof FirebaseAuthService !== "undefined") {
+        return FirebaseAuthService.login(userIdInput, passwordInput);
+    }
     let cleanId = userIdInput.trim().toUpperCase();
     let cleanPass = passwordInput.trim();
 
@@ -61,6 +64,10 @@ function loginUser(userIdInput, passwordInput) {
  * Log out the current user session and redirect to login page.
  */
 function logoutUser() {
+    if (typeof FirebaseAuthService !== "undefined") {
+        FirebaseAuthService.logout();
+        return;
+    }
     localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
     window.location.href = "login.html";
 }
@@ -73,7 +80,7 @@ function checkAuth() {
     let currentPage = window.location.pathname.split("/").pop();
 
     // Pages that require login
-    let protectedPages = ["index.html", "medicines.html", "vitals.html", "history.html", "settings.html"];
+    let protectedPages = ["index.html", "medicines.html", "vitals.html", "history.html", "settings.html", "doctor.html", "ai-services.html"];
 
     // Default root path acts like index.html
     if (!currentPage || currentPage === "") {
@@ -107,7 +114,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (typeof initializeUserSampleData === "function") {
                     initializeUserSampleData(result.user.userId);
                 }
-                window.location.href = "index.html";
+
+                if (result.user.role === "Doctor") {
+                    window.location.href = "doctor.html";
+                } else {
+                    window.location.href = "index.html";
+                }
             } else {
                 if (errorAlert) {
                     errorAlert.textContent = result.message;
