@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — MediTrack</title>
+    <meta name="description" content="Personal health dashboard overview on MediTrack.">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function() {
+            var theme = localStorage.getItem("meditrack_theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="sidebar">
+            <a href="index.html" class="sidebar-brand">
+                <div class="brand-logo-sq">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+            </a>
+
+            <nav class="sidebar-menu">
+                <a href="landing.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Home</span>
+                </a>
+                <a href="index.html" class="menu-link active">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="medicines.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                    <span>My Medicines</span>
+                </a>
+                <a href="vitals.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <span>Health Vitals</span>
+                </a>
+                <a href="history.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>History</span>
+                </a>
+                <a href="settings.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-badge">
+                    <div class="avatar-circle" id="sidebar-user-avatar">U</div>
+                    <div style="flex: 1; overflow: hidden;">
+                        <div style="font-weight: 600; font-size: 13.5px;" id="sidebar-user-name">User Profile</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);" id="sidebar-user-status">ID: DEMO001</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="logoutUser()" style="width: 100%;">
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Header Bar -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        <header class="mobile-top-bar">
+            <div style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <div class="brand-logo-sq" style="width: 30px; height: 30px; border-radius: 8px;">
+                    <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+                <button id="menu-toggle-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-primary);">☰</button>
+            </div>
+        </header>
+
+        <!-- SVG Gradients Definition -->
+        <svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+            <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a73e8" />
+                <stop offset="100%" stop-color="#34a853" />
+            </linearGradient>
+        </svg>
+
+        <!-- Main Dashboard Content -->
+        <main class="app-main">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title" id="dashboard-user-greeting">Good morning 👋</h1>
+                    <p class="page-subtitle">Here's your health overview for today.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--text-secondary); background: var(--bg-surface); padding: 8px 18px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-subtle);" id="current-date-display">
+                        Today
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overall Health Score Ring Widget -->
+            <section class="score-widget" style="margin-bottom: 32px;">
+                <div class="score-ring-container">
+                    <svg class="score-ring-svg" viewBox="0 0 100 100">
+                        <circle class="score-ring-bg" cx="50" cy="50" r="40"></circle>
+                        <circle class="score-ring-fill" id="health-score-ring-fill" cx="50" cy="50" r="40"></circle>
+                    </svg>
+                    <span class="score-number" id="health-score-val">87</span>
+                </div>
+
+                <div class="score-info" style="flex: 1;">
+                    <div class="score-title">Overall Health Score</div>
+                    <div class="score-subtitle">Dynamic daily indicator based on medicine compliance & vital logs.</div>
+                    <div class="score-badge-list">
+                        <span class="score-badge-item">Medicine Routine: ✓ On track</span>
+                        <span class="score-badge-item">Vitals: ✓ Recently updated</span>
+                        <span class="score-badge-item">Activity: ✓ Consistent</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Today's Key Metric Summary Surfaces -->
+            <section class="metrics-row">
+                <div class="metric-surface">
+                    <div class="metric-label">
+                        <span>Today's Medicines</span>
+                        <svg class="icon-svg sm" viewBox="0 0 24 24" style="color: var(--primary-blue);"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                    </div>
+                    <div class="metric-val" id="summary-total-meds">0</div>
+                    <div class="metric-unit">Scheduled Doses</div>
+                </div>
+
+                <div class="metric-surface">
+                    <div class="metric-label">
+                        <span>Medicines Taken</span>
+                        <svg class="icon-svg sm" viewBox="0 0 24 24" style="color: var(--health-green);"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div class="metric-val" id="summary-taken-meds">0 / 0</div>
+                    <div class="metric-unit" id="summary-taken-percent">0% completed</div>
+                </div>
+
+                <div class="metric-surface">
+                    <div class="metric-label">
+                        <span>Current Weight</span>
+                        <svg class="icon-svg sm" viewBox="0 0 24 24" style="color: var(--text-secondary);"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div class="metric-val" id="summary-current-weight">-- <span class="metric-unit">kg</span></div>
+                    <div class="metric-unit">Latest Reading</div>
+                </div>
+
+                <div class="metric-surface">
+                    <div class="metric-label">
+                        <span>Latest BP</span>
+                        <svg class="icon-svg sm" viewBox="0 0 24 24" style="color: var(--text-secondary);"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div class="metric-val" id="summary-latest-bp">--/--</div>
+                    <div class="metric-unit">mmHg</div>
+                </div>
+            </section>
+
+            <!-- Quick Action Shortcuts -->
+            <div style="display: flex; gap: 14px; margin-bottom: 32px; flex-wrap: wrap;">
+                <a href="medicines.html" class="btn btn-primary">+ Add Medicine</a>
+                <a href="vitals.html" class="btn btn-outline">+ Record Vitals</a>
+            </div>
+
+            <!-- Today's Medicines Clean List -->
+            <section style="margin-bottom: 40px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                    <h2 style="font-size: 20px; font-weight: 800; letter-spacing: -0.4px;">Today's medicines</h2>
+                    <a href="medicines.html" style="font-size: 13.5px; font-weight: 600; color: var(--primary-blue); text-decoration: none;">View all schedule →</a>
+                </div>
+
+                <div class="clean-list" id="dashboard-todays-medicines">
+                    <!-- Populated dynamically by medicines.js -->
+                </div>
+            </section>
+
+            <!-- Health Vitals Overview -->
+            <section style="margin-bottom: 40px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                    <h2 style="font-size: 20px; font-weight: 800; letter-spacing: -0.4px;">Health vitals overview</h2>
+                    <a href="vitals.html" style="font-size: 13.5px; font-weight: 600; color: var(--primary-blue); text-decoration: none;">+ Add new reading</a>
+                </div>
+
+                <div id="dashboard-latest-vitals">
+                    <!-- Populated dynamically by vitals.js -->
+                </div>
+            </section>
+
+            <!-- Footer Disclaimer -->
+            <footer class="footer-disclaimer">
+                MediTrack is an educational college project and is not a substitute for professional medical advice, diagnosis, or treatment.
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/medicines.js"></script>
+    <script src="js/vitals.js"></script>
+</body>
+</html>

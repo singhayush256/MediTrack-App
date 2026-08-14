@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Medicines — MediTrack</title>
+    <meta name="description" content="Manage your medication schedule on MediTrack.">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function() {
+            var theme = localStorage.getItem("meditrack_theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="sidebar">
+            <a href="index.html" class="sidebar-brand">
+                <div class="brand-logo-sq">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+            </a>
+
+            <nav class="sidebar-menu">
+                <a href="landing.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Home</span>
+                </a>
+                <a href="index.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="medicines.html" class="menu-link active">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                    <span>My Medicines</span>
+                </a>
+                <a href="vitals.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <span>Health Vitals</span>
+                </a>
+                <a href="history.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>History</span>
+                </a>
+                <a href="settings.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-badge">
+                    <div class="avatar-circle" id="sidebar-user-avatar">U</div>
+                    <div style="flex: 1; overflow: hidden;">
+                        <div style="font-weight: 600; font-size: 13.5px;" id="sidebar-user-name">User Profile</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);" id="sidebar-user-status">ID: DEMO001</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="logoutUser()" style="width: 100%;">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Mobile Header Bar -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        <header class="mobile-top-bar">
+            <div style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <div class="brand-logo-sq" style="width: 30px; height: 30px; border-radius: 8px;">
+                    <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+                <button id="menu-toggle-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-primary);">☰</button>
+            </div>
+        </header>
+
+        <!-- Main Content Surface -->
+        <main class="app-main">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">My medicines</h1>
+                    <p class="page-subtitle">Keep track of your daily medication schedule.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+                    <button class="btn btn-primary" id="add-medicine-btn">+ Add Medicine</button>
+                </div>
+            </header>
+
+            <!-- Controls: Search Input & Filter Pills -->
+            <div class="controls-bar">
+                <div style="position: relative; flex: 1; max-width: 380px;">
+                    <input type="text" id="search-medicine-input" placeholder="Search medicines..." style="width: 100%; padding: 10px 18px 10px 40px; border: 1px solid var(--border-subtle); border-radius: var(--radius-pill); font-family: inherit; font-size: 14px; outline: none; transition: border-color var(--transition-fast);">
+                    <svg class="icon-svg sm" viewBox="0 0 24 24" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+
+                <div class="filter-pills">
+                    <button class="filter-pill active" data-filter="all">All</button>
+                    <button class="filter-pill" data-filter="taken">Taken</button>
+                    <button class="filter-pill" data-filter="pending">Pending</button>
+                </div>
+            </div>
+
+            <!-- Medicine List Container -->
+            <div class="clean-list" id="medicine-list-container">
+                <!-- Dynamically populated by medicines.js -->
+            </div>
+
+            <!-- Footer Disclaimer -->
+            <footer class="footer-disclaimer">
+                MediTrack is an educational college project and is not a substitute for professional medical advice, diagnosis, or treatment.
+            </footer>
+        </main>
+    </div>
+
+    <!-- Add/Edit Medicine Modal Dialog -->
+    <div class="modal-backdrop" id="medicine-modal">
+        <div class="modal-surface">
+            <div class="modal-head">
+                <h3 style="font-size: 19px; font-weight: 800;" id="modal-title">Add New Medicine</h3>
+                <button id="modal-close-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
+            </div>
+
+            <form id="medicine-form">
+                <div class="modal-body-pad">
+                    <div class="form-grid-2">
+                        <div class="field-group full">
+                            <label for="medicine-name">Medicine Name *</label>
+                            <input type="text" id="medicine-name" placeholder="e.g. Paracetamol" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="medicine-dosage">Dosage *</label>
+                            <input type="text" id="medicine-dosage" placeholder="e.g. 500 mg" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="medicine-frequency">Frequency</label>
+                            <select id="medicine-frequency">
+                                <option value="Once a day">Once a day</option>
+                                <option value="Twice a day">Twice a day</option>
+                                <option value="Three times a day">Three times a day</option>
+                                <option value="As needed">As needed</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="medicine-time">Scheduled Time *</label>
+                            <input type="time" id="medicine-time" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="medicine-food">Instruction</label>
+                            <select id="medicine-food">
+                                <option value="Before food">Before food</option>
+                                <option value="After food" selected>After food</option>
+                                <option value="With food">With food</option>
+                                <option value="No specific instruction">No specific instruction</option>
+                            </select>
+                        </div>
+                        <div class="field-group">
+                            <label for="medicine-start-date">Start Date</label>
+                            <input type="date" id="medicine-start-date" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="medicine-end-date">End Date</label>
+                            <input type="date" id="medicine-end-date" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 18px 28px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 12px; background: var(--bg-surface);">
+                    <button type="button" class="btn btn-outline" id="modal-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Medicine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/medicines.js"></script>
+</body>
+</html>

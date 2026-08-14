@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity History — MediTrack</title>
+    <meta name="description" content="Review your medicine and vitals history log.">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function() {
+            var theme = localStorage.getItem("meditrack_theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="sidebar">
+            <a href="index.html" class="sidebar-brand">
+                <div class="brand-logo-sq">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+            </a>
+
+            <nav class="sidebar-menu">
+                <a href="landing.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Home</span>
+                </a>
+                <a href="index.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="medicines.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                    <span>My Medicines</span>
+                </a>
+                <a href="vitals.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <span>Health Vitals</span>
+                </a>
+                <a href="history.html" class="menu-link active">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>History</span>
+                </a>
+                <a href="settings.html" class="menu-link">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-badge">
+                    <div class="avatar-circle" id="sidebar-user-avatar">U</div>
+                    <div style="flex: 1; overflow: hidden;">
+                        <div style="font-weight: 600; font-size: 13.5px;" id="sidebar-user-name">User Profile</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);" id="sidebar-user-status">ID: DEMO001</div>
+                    </div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="logoutUser()" style="width: 100%;">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Mobile Header Bar -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+        <header class="mobile-top-bar">
+            <div style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
+                <div class="brand-logo-sq" style="width: 30px; height: 30px; border-radius: 8px;">
+                    <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+                <button id="menu-toggle-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-primary);">☰</button>
+            </div>
+        </header>
+
+        <!-- Main Content Surface -->
+        <main class="app-main">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Activity history</h1>
+                    <p class="page-subtitle">Review your past medicine intake logs and health measurements.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+                    <button class="btn btn-outline btn-sm" id="clear-history-page-btn">Clear Logs</button>
+                </div>
+            </header>
+
+            <!-- Controls: Filter Tab Pills -->
+            <div class="controls-bar">
+                <div class="filter-pills">
+                    <button class="filter-pill history-tab-btn active" data-tab="all">All Activity</button>
+                    <button class="filter-pill history-tab-btn" data-tab="medicines">Medicines Log</button>
+                    <button class="filter-pill history-tab-btn" data-tab="vitals">Vitals Log</button>
+                </div>
+            </div>
+
+            <!-- History Timeline Container -->
+            <section id="history-timeline-container">
+                <!-- Dynamically populated by history.js -->
+            </section>
+
+            <!-- Footer Disclaimer -->
+            <footer class="footer-disclaimer">
+                MediTrack is an educational college project and is not a substitute for professional medical advice, diagnosis, or treatment.
+            </footer>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/history.js"></script>
+</body>
+</html>

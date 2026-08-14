@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — MediTrack</title>
+    <meta name="description" content="Sign in to your MediTrack health companion session.">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function() {
+            var theme = localStorage.getItem("meditrack_theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+</head>
+<body>
+
+    <div class="login-wrapper">
+        <div class="login-card-m3">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: -20px;">
+                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
+            </div>
+            <!-- Brand Header -->
+            <div style="text-align: center; margin-bottom: 32px;">
+                <a href="landing.html" class="brand-link" style="justify-content: center; margin-bottom: 18px;">
+                    <div class="brand-logo-sq">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <span class="brand-logo-text" style="font-size: 22px;"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
+                </a>
+                <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Welcome back</h1>
+                <p style="font-size: 14px; color: var(--text-secondary);">Sign in to continue to your health dashboard</p>
+            </div>
+
+            <!-- Error Alert Container -->
+            <div id="login-error-alert" style="display: none; background: var(--soft-error); color: var(--error-red); padding: 12px 16px; border-radius: var(--radius-md); font-size: 13.5px; margin-bottom: 22px; border: 1px solid var(--error-red);"></div>
+
+            <!-- Quick Demo Login Account Chips -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; margin-bottom: 26px;">
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
+                    Quick Demo Accounts:
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('AYUSH001', '1234')">Ayush</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('DEMO001', '1234')">Demo User</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('STUDENT001', '1234')">Student</button>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="field-group" style="margin-bottom: 20px;">
+                    <label for="user-id-input">User ID *</label>
+                    <input type="text" id="user-id-input" placeholder="e.g. AYUSH001" required>
+                </div>
+
+                <div class="field-group" style="margin-bottom: 26px;">
+                    <label for="password-input">Password *</label>
+                    <input type="password" id="password-input" placeholder="Enter password (default: 1234)" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-bottom: 18px;">
+                    Sign in →
+                </button>
+            </form>
+
+            <div style="text-align: center;">
+                <a href="landing.html" style="font-size: 13.5px; color: var(--text-secondary); text-decoration: none; font-weight: 500;">
+                    ← Back to Home Page
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
