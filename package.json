@@ -1,0 +1,22 @@
+{
+  "name": "medinexa",
+  "version": "2.4.0",
+  "description": "MediNexa / MediTrack — Modern Health Tracker with Dual Patient/Doctor Portals, AI/ML Microservices, and Google Cloud Run REST API Backend",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js"
+  },
+  "keywords": [
+    "health-tracker",
+    "medinexa",
+    "meditrack",
+    "ai-chatbot",
+    "ocr-scanner",
+    "doctor-portal",
+    "cloud-run",
+    "firebase"
+  ],
+  "author": "Ayush Singh",
+  "license": "MIT"
+}
