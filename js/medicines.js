@@ -54,11 +54,32 @@ function initMedicinesPage() {
     });
 }
 
+function renderAdherenceCard(allMeds) {
+    const card = document.getElementById("meds-adherence-card");
+    if (!card) return;
+    const total = allMeds.length;
+    const taken = allMeds.filter(m => m.isTaken).length;
+    const pct = total > 0 ? Math.round((taken / total) * 100) : 0;
+    card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+                <div style="font-weight:800;font-size:14.5px;">Today's Medication Adherence</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);">${taken} of ${total} scheduled dose${total === 1 ? "" : "s"} completed</div>
+            </div>
+            <span class="badge ${pct >= 80 ? "badge-success" : "badge-info"}" style="font-size:13px;">${pct}%</span>
+        </div>
+        <div class="adherence-track">
+            <div class="adherence-fill" style="width:${pct}%;"></div>
+        </div>
+    `;
+}
+
 function renderMedicineCards() {
     let container = document.getElementById("medicine-list-container");
     if (!container) return;
 
     medicines = getUserMedicines();
+    renderAdherenceCard(medicines);
 
     let filteredList = medicines.filter(med => {
         if (currentFilter === "taken") return med.isTaken === true;
@@ -93,22 +114,23 @@ function renderMedicineCards() {
             `<span class="status-pill pending">Pending</span>`;
         let toggleBtnText = med.isTaken ? "Taken ✓" : "Take";
         let toggleBtnClass = med.isTaken ? "btn-subtle-green" : "btn-primary";
+        let rxTag = med.source ? `<span class="badge badge-info" style="font-size:10px;margin-left:6px;">${escapeHTML(med.source)}</span>` : "";
 
         html += `
-            <div class="list-row ${isTakenRow}">
-                <div class="row-left">
-                    <div style="width: 36px; height: 36px; background: var(--soft-blue); color: var(--primary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <div class="list-row ${isTakenRow}" style="flex-wrap:wrap;">
+                <div class="row-left" style="flex:1;min-width:210px;">
+                    <div style="width: 38px; height: 38px; background: var(--soft-blue); color: var(--primary-blue); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                         <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
                     </div>
                     <div>
-                        <div class="row-title">${escapeHTML(med.name)}</div>
+                        <div class="row-title">${escapeHTML(med.name)}${rxTag}</div>
                         <div class="row-sub">
-                            ${escapeHTML(med.dosage)} • ${escapeHTML(med.frequency)} • ${escapeHTML(med.foodInstruction)} • Scheduled ${formatTime12Hour(med.time)}
+                            ${escapeHTML(med.dosage)} • ${escapeHTML(med.frequency || "Daily")} • ${escapeHTML(med.foodInstruction || med.instructions || "")} • ${formatTime12Hour(med.time)}
                         </div>
                     </div>
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     ${statusBadge}
                     <button class="btn ${toggleBtnClass} btn-sm" onclick="toggleMedicineTaken(${med.id})">${toggleBtnText}</button>
                     <button class="btn btn-outline btn-sm" onclick="openEditMedicineModal(${med.id})" title="Edit">
@@ -290,6 +312,7 @@ function handleMedicineFormSubmit(event) {
     renderMedicineCards();
     renderDashboardMedicines();
     renderDashboardSummaryCards();
+    if (typeof updateNotificationBadge === "function") updateNotificationBadge();
 }
 
 function toggleMedicineTaken(id) {
@@ -324,6 +347,7 @@ function toggleMedicineTaken(id) {
     renderMedicineCards();
     renderDashboardMedicines();
     renderDashboardSummaryCards();
+    if (typeof updateNotificationBadge === "function") updateNotificationBadge();
 }
 
 function deleteMedicine(id) {
@@ -331,15 +355,14 @@ function deleteMedicine(id) {
     let med = medicines.find(m => m.id === id);
     if (!med) return;
 
-    if (confirm(`Are you sure you want to delete "${med.name}"?`)) {
-        medicines = medicines.filter(m => m.id !== id);
-        saveUserMedicines(medicines);
-        showToast("Medicine deleted.", "info");
+    medicines = medicines.filter(m => m.id !== id);
+    saveUserMedicines(medicines);
+    showToast(`${med.name} removed from schedule.`, "info");
 
-        renderMedicineCards();
-        renderDashboardMedicines();
-        renderDashboardSummaryCards();
-    }
+    renderMedicineCards();
+    renderDashboardMedicines();
+    renderDashboardSummaryCards();
+    if (typeof updateNotificationBadge === "function") updateNotificationBadge();
 }
 
 function escapeHTML(str) {

@@ -231,32 +231,76 @@ function handleVitalsFormSubmit(event) {
     renderLatestVitals();
     renderVitalsHistoryTable();
     renderDashboardVitals();
+    renderVitalsChart();
+    if (typeof updateNotificationBadge === "function") updateNotificationBadge();
 }
 
 function deleteVitalReading(id) {
-    if (confirm("Delete this health reading record?")) {
-        healthReadings = getUserHealthReadings().filter(r => r.id !== id);
-        saveUserHealthReadings(healthReadings);
-        showToast("Reading deleted.", "info");
+    healthReadings = getUserHealthReadings().filter(r => r.id !== id);
+    saveUserHealthReadings(healthReadings);
+    showToast("Reading deleted.", "info");
 
-        renderLatestVitals();
-        renderVitalsHistoryTable();
-        renderDashboardVitals();
-        renderVitalsChart();
-    }
+    renderLatestVitals();
+    renderVitalsHistoryTable();
+    renderDashboardVitals();
+    renderVitalsChart();
+    if (typeof updateNotificationBadge === "function") updateNotificationBadge();
 }
 
 let vitalsChartInstance = null;
 
+function renderOfflineSVGBPTrend(container, labels, systolicData, diastolicData) {
+    const w = 520;
+    const h = 210;
+    const padX = 28;
+    const padY = 24;
+    const minV = 55;
+    const maxV = 165;
+    const plotW = w - padX * 2;
+    const plotH = h - padY * 2;
+    const count = Math.max(labels.length, 1);
+
+    const toY = (val) => padY + plotH - ((Math.min(Math.max(val, minV), maxV) - minV) / (maxV - minV)) * plotH;
+    const toX = (idx) => count === 1 ? padX + plotW / 2 : padX + (idx / (count - 1)) * plotW;
+
+    const sysPts = systolicData.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+    const diaPts = diastolicData.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+
+    const sysDots = systolicData.map((v, i) => `<circle cx="${toX(i).toFixed(1)}" cy="${toY(v).toFixed(1)}" r="4.5" fill="#1a73e8" />`).join("");
+    const diaDots = diastolicData.map((v, i) => `<circle cx="${toX(i).toFixed(1)}" cy="${toY(v).toFixed(1)}" r="4.5" fill="#34a853" />`).join("");
+
+    container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;display:block;">
+            <line x1="${padX}" y1="${toY(140)}" x2="${w - padX}" y2="${toY(140)}" stroke="var(--border-subtle)" stroke-dasharray="4" />
+            <line x1="${padX}" y1="${toY(120)}" x2="${w - padX}" y2="${toY(120)}" stroke="var(--border-subtle)" stroke-dasharray="4" />
+            <line x1="${padX}" y1="${toY(80)}" x2="${w - padX}" y2="${toY(80)}" stroke="var(--border-subtle)" stroke-dasharray="4" />
+            <polyline fill="none" stroke="#1a73e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${sysPts}" />
+            <polyline fill="none" stroke="#34a853" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${diaPts}" />
+            ${sysDots}
+            ${diaDots}
+        </svg>
+        <div style="display:flex;justify-content:center;gap:18px;font-size:12px;color:var(--text-secondary);margin-top:4px;">
+            <span><strong style="color:#1a73e8;">●</strong> Systolic (${systolicData[systolicData.length - 1]} mmHg)</span>
+            <span><strong style="color:#34a853;">●</strong> Diastolic (${diastolicData[diastolicData.length - 1]} mmHg)</span>
+        </div>
+    `;
+}
+
 function renderVitalsChart() {
     const canvas = document.getElementById("vitals-chart-canvas");
-    if (!canvas || typeof Chart === "undefined") return;
+    const container = document.getElementById("vitals-chart-container") || (canvas ? canvas.parentElement : null);
+    if (!container) return;
 
     const readings = getUserHealthReadings().slice(0, 10).reverse();
 
     const labels = readings.length > 0 ? readings.map(r => r.date) : ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5"];
     const systolicData = readings.length > 0 ? readings.map(r => r.systolic) : [120, 118, 122, 119, 118];
     const diastolicData = readings.length > 0 ? readings.map(r => r.diastolic) : [80, 78, 82, 79, 78];
+
+    if (!canvas || typeof Chart === "undefined") {
+        renderOfflineSVGBPTrend(container, labels, systolicData, diastolicData);
+        return;
+    }
 
     if (vitalsChartInstance) {
         vitalsChartInstance.destroy();

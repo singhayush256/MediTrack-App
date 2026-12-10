@@ -183,9 +183,23 @@
             </section>
 
             <!-- Quick Action Shortcuts -->
-            <div style="display: flex; gap: 14px; margin-bottom: 32px; flex-wrap: wrap;">
-                <a href="medicines.html" class="btn btn-primary">+ Add Medicine</a>
-                <a href="vitals.html" class="btn btn-outline">+ Record Vitals</a>
+            <div class="quick-actions-grid">
+                <a href="medicines.html" class="quick-action-tile">
+                    <span class="quick-action-icon" style="background:rgba(26,115,232,0.12);color:#1a73e8;">💊</span>
+                    <span>Add Medicine</span>
+                </a>
+                <a href="vitals.html" class="quick-action-tile">
+                    <span class="quick-action-icon" style="background:rgba(52,168,83,0.12);color:#34a853;">🩺</span>
+                    <span>Log Vitals</span>
+                </a>
+                <a href="ai-services.html?tab=ocr-scanner" class="quick-action-tile">
+                    <span class="quick-action-icon" style="background:rgba(251,188,5,0.14);color:#d97706;">📷</span>
+                    <span>Scan Rx</span>
+                </a>
+                <a href="ai-services.html?tab=chatbot" class="quick-action-tile">
+                    <span class="quick-action-icon" style="background:rgba(99,102,241,0.12);color:#6366f1;">🤖</span>
+                    <span>Ask AI</span>
+                </a>
             </div>
 
             <!-- Today's Medicines Clean List -->
@@ -214,12 +228,13 @@
 
             <!-- Footer Disclaimer -->
             <footer class="footer-disclaimer">
-                MediTrack is an educational college project and is not a substitute for professional medical advice, diagnosis, or treatment.
+                MediTrack provides personal health tracking and informational AI insights. Always consult a licensed physician for medical diagnosis or emergencies.
             </footer>
         </main>
     </div>
 
     <!-- Scripts -->
+    <script src="js/native-bridge.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/firebase-cloud.js"></script>
     <script src="js/app.js"></script>

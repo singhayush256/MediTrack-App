@@ -1,6 +1,7 @@
-const CACHE_NAME = "meditrack-app-v1";
+const CACHE_NAME = "meditrack-app-v2";
 const APP_ASSETS = [
   "./",
+  "./onboarding.html",
   "./index.html",
   "./login.html",
   "./landing.html",
@@ -11,6 +12,7 @@ const APP_ASSETS = [
   "./history.html",
   "./settings.html",
   "./css/style.css",
+  "./js/native-bridge.js",
   "./js/app.js",
   "./js/auth.js",
   "./js/firebase-cloud.js",

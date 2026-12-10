@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1a73e8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <title>Welcome — MediTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        (function() {
+            var theme = localStorage.getItem("meditrack_theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+            if (localStorage.getItem("currentUserId")) {
+                window.location.replace("index.html");
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="onboarding-shell">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div class="brand-logo-sq" style="width:34px;height:34px;border-radius:10px;">
+                    <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <span style="font-weight:800;font-size:18px;letter-spacing:-0.4px;">MediTrack</span>
+            </div>
+            <button type="button" id="skip-onboarding-btn" class="btn btn-outline btn-sm" style="min-height:36px;padding:6px 14px;">Skip</button>
+        </div>
+
+        <div id="onboarding-slides" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+            <div class="onboarding-slide active" data-step="0">
+                <div class="onboarding-hero-badge" style="background:linear-gradient(135deg,#1a73e8,#4285f4);color:#fff;">💊</div>
+                <span class="badge badge-info" style="margin-bottom:12px;">Smart Medication Care</span>
+                <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:10px;">Never Miss a Dose Again</h1>
+                <p style="font-size:14.5px;color:var(--text-secondary);line-height:1.6;max-width:360px;">
+                    Organize daily prescriptions, track morning &amp; evening adherence, and boost your daily Health Score effortlessly.
+                </p>
+            </div>
+
+            <div class="onboarding-slide" data-step="1">
+                <div class="onboarding-hero-badge" style="background:linear-gradient(135deg,#34a853,#0d9488);color:#fff;">📷</div>
+                <span class="badge badge-success" style="margin-bottom:12px;">AI Health &amp; OCR Scanner</span>
+                <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:10px;">Scan Prescriptions in Seconds</h1>
+                <p style="font-size:14.5px;color:var(--text-secondary);line-height:1.6;max-width:360px;">
+                    Snap a photo of your prescription or lab report to auto-extract medicine schedules and get instant AI clinical insights.
+                </p>
+            </div>
+
+            <div class="onboarding-slide" data-step="2">
+                <div class="onboarding-hero-badge" style="background:linear-gradient(135deg,#6366f1,#1a73e8);color:#fff;">🩺</div>
+                <span class="badge badge-info" style="margin-bottom:12px;">Connected Care Network</span>
+                <h1 style="font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:10px;">Built for Patients &amp; Doctors</h1>
+                <p style="font-size:14.5px;color:var(--text-secondary);line-height:1.6;max-width:360px;">
+                    Monitor blood pressure, SpO₂, and heart rate trends offline-first, and receive live digital prescriptions from your care team.
+                </p>
+            </div>
+
+            <div class="onboarding-dots">
+                <span class="onboarding-dot active"></span>
+                <span class="onboarding-dot"></span>
+                <span class="onboarding-dot"></span>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" id="next-onboarding-btn" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;">
+                Continue →
+            </button>
+            <div style="text-align:center;font-size:12px;color:var(--text-tertiary);">
+                Private offline-first vault • Encrypted on device
+            </div>
+        </div>
+    </div>
+
+    <script src="js/native-bridge.js"></script>
+    <script>
+        (function() {
+            let current = 0;
+            const slides = document.querySelectorAll(".onboarding-slide");
+            const dots = document.querySelectorAll(".onboarding-dot");
+            const nextBtn = document.getElementById("next-onboarding-btn");
+            const skipBtn = document.getElementById("skip-onboarding-btn");
+
+            function finishOnboarding() {
+                localStorage.setItem("meditrack_onboarded", "1");
+                window.location.href = "login.html";
+            }
+
+            function showSlide(index) {
+                slides.forEach((s, i) => s.classList.toggle("active", i === index));
+                dots.forEach((d, i) => d.classList.toggle("active", i === index));
+                nextBtn.textContent = index === slides.length - 1 ? "Get Started →" : "Continue →";
+            }
+
+            nextBtn.addEventListener("click", () => {
+                if (typeof MediNative !== "undefined") MediNative.haptic("light");
+                if (current < slides.length - 1) {
+                    current++;
+                    showSlide(current);
+                } else {
+                    finishOnboarding();
+                }
+            });
+
+            skipBtn.addEventListener("click", finishOnboarding);
+
+            let touchStartX = 0;
+            const container = document.getElementById("onboarding-slides");
+            container.addEventListener("touchstart", (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            container.addEventListener("touchend", (e) => {
+                const dx = e.changedTouches[0].screenX - touchStartX;
+                if (dx < -50 && current < slides.length - 1) {
+                    current++;
+                    showSlide(current);
+                } else if (dx > 50 && current > 0) {
+                    current--;
+                    showSlide(current);
+                }
+            }, { passive: true });
+        })();
+    </script>
+</body>
+</html>

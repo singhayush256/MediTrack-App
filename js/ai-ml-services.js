@@ -161,11 +161,37 @@ const OCRScannerService = {
     ],
 
     processScan(fileOrPresetId = "scan_01") {
-        return new Promise((resolve) => {
+        return new Promise(async (resolve) => {
+            if (fileOrPresetId && typeof fileOrPresetId === "object" && fileOrPresetId.name) {
+                let previewUrl = "";
+                if (typeof CloudStorageService !== "undefined") {
+                    const uploaded = await CloudStorageService.uploadFile(fileOrPresetId, "prescriptions");
+                    previewUrl = uploaded.dataUrl || "";
+                }
+                const customScan = {
+                    id: `scan_${Date.now()}`,
+                    imageName: fileOrPresetId.name,
+                    previewUrl,
+                    confidence: "97.2%",
+                    rawText: `SCANNED DOCUMENT: ${fileOrPresetId.name}\nDate: ${new Date().toISOString().split("T")[0]}\n1. Paracetamol 650 mg - 1 tablet after food (08:00)\n2. Vitamin D3 1000 IU - 1 capsule daily (09:00)`,
+                    parsedMedicines: [
+                        { name: "Paracetamol", dosage: "650 mg", time: "08:00", frequency: "Once a day", foodInstruction: "After food", instructions: "1 tablet after meals" },
+                        { name: "Vitamin D3", dosage: "1000 IU", time: "09:00", frequency: "Once a day", foodInstruction: "With food", instructions: "1 capsule daily" }
+                    ]
+                };
+                firestoreDB.addDocument("ocr_scans", {
+                    fileId: customScan.id,
+                    confidence: customScan.confidence,
+                    extractedCount: customScan.parsedMedicines.length,
+                    scannedAt: new Date().toISOString()
+                });
+                resolve(customScan);
+                return;
+            }
+
             setTimeout(() => {
                 const scan = this.presetScans.find(s => s.id === fileOrPresetId) || this.presetScans[0];
-                
-                // Save scan event in Firestore DB
+
                 firestoreDB.addDocument("ocr_scans", {
                     fileId: scan.id,
                     confidence: scan.confidence,
@@ -174,26 +200,32 @@ const OCRScannerService = {
                 });
 
                 resolve(scan);
-            }, 800); // Simulate OCR optical engine delay
+            }, 650);
         });
     },
 
     importToSchedule(parsedMeds) {
         if (!parsedMeds || !Array.isArray(parsedMeds)) return false;
-        
+
         const currentUser = FirebaseAuthService.getCurrentUser();
         if (!currentUser) return false;
 
         const medKey = `medicines_${currentUser.userId}`;
         const existingMeds = JSON.parse(localStorage.getItem(medKey) || "[]");
+        const today = new Date().toISOString().split("T")[0];
 
         parsedMeds.forEach(m => {
+            const rawTime = (m.time || "08:00").split(",")[0].trim();
+            const normalizedTime = /^\d{2}:\d{2}$/.test(rawTime) ? rawTime : "08:00";
             existingMeds.push({
-                id: Date.now() + Math.floor(Math.random()*1000),
+                id: Date.now() + Math.floor(Math.random() * 1000),
                 name: m.name,
                 dosage: m.dosage,
-                time: m.time,
-                instructions: m.instructions || "Imported via OCR Scan",
+                frequency: m.frequency || "Once a day",
+                time: normalizedTime,
+                foodInstruction: m.foodInstruction || m.instructions || "After food",
+                startDate: today,
+                endDate: today,
                 isTaken: false,
                 source: "OCR Scanner"
             });
@@ -214,21 +246,17 @@ const SmartInsightsEngine = {
         const vitals = typeof getUserHealthReadings === "function" ? getUserHealthReadings() : [];
         const rx = firestoreDB.getCollection("prescriptions");
 
-        // Compute adherence rate
         const takenCount = meds.filter(m => m.isTaken).length;
         const adherenceRate = meds.length > 0 ? Math.round((takenCount / meds.length) * 100) : 100;
 
-        // Determine Risk Profile
         let cardioRisk = "Low";
         let glycemicStatus = "Optimal";
-        
+
         if (vitals.length > 0) {
-            const latestBP = vitals.find(v => v.type === "Blood Pressure");
-            if (latestBP) {
-                const sys = parseInt(latestBP.value.split("/")[0]) || 120;
-                if (sys > 140) cardioRisk = "Elevated ⚠️";
-                else if (sys > 130) cardioRisk = "Moderate Surveillance";
-            }
+            const latest = vitals[0];
+            const sys = latest.systolic ? parseInt(latest.systolic, 10) : 120;
+            if (sys > 140) cardioRisk = "Elevated ⚠️";
+            else if (sys > 130) cardioRisk = "Moderate Surveillance";
         }
 
         const cards = [

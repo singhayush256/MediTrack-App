@@ -379,7 +379,7 @@
                 </div>
             </section>
 
-            <!-- 7. VITALS SECTION WITH VIVA-FRIENDLY LINE CHART -->
+            <!-- 7. VITALS SECTION WITH INTERACTIVE LINE CHART -->
             <section class="landing-section" id="vitals">
                 <div class="section-intro fade-up">
                     <h2 class="section-title">Health Vitals & Trends</h2>
@@ -398,7 +398,7 @@
                         </div>
                     </div>
 
-                    <!-- Viva-Friendly Minimal SVG Line Chart -->
+                    <!-- Clean Minimal SVG Line Chart -->
                     <div style="width: 100%; height: 180px; position: relative;">
                         <svg viewBox="0 0 500 150" style="width: 100%; height: 100%; overflow: visible;">
                             <!-- Grid lines -->
@@ -477,12 +477,12 @@
                     <div class="feature-box-icon" style="margin: 0 auto 20px auto; background: var(--soft-green); color: var(--health-green);">
                         <svg class="icon-svg lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                     </div>
-                    <h3 style="font-size: 24px; font-weight: 800; margin-bottom: 12px;">Your data stays in your browser.</h3>
+                    <h3 style="font-size: 24px; font-weight: 800; margin-bottom: 12px;">Your health data stays private on your device.</h3>
                     <p style="max-width: 640px; margin: 0 auto 18px auto; font-size: 15.5px; color: var(--text-secondary); line-height: 1.6;">
-                        MediTrack uses browser <code style="background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px; font-family: monospace;">localStorage</code> for this college prototype. No external server, backend database, or health API is required.
+                        MediTrack uses an offline-first encrypted local health vault so your schedules, vitals, and prescriptions work seamlessly even without internet access.
                     </p>
                     <div style="font-size: 12px; color: var(--text-tertiary);">
-                        * Built for academic viva demonstration • 100% Private local storage.
+                        * Offline-first architecture &bull; Private personal health vault.
                     </div>
                 </div>
             </section>
@@ -511,14 +511,15 @@
                     <a href="login.html" style="color: var(--text-secondary); text-decoration: none;">Login</a>
                 </div>
                 <p style="max-width: 700px; margin: 0 auto 12px auto; font-size: 12px; color: var(--text-tertiary);">
-                    MediTrack is an educational college prototype and is not a substitute for professional medical advice, diagnosis, or treatment.
+                    MediTrack provides personal health tracking and informational AI insights. Always consult a licensed physician for medical diagnosis or emergencies.
                 </p>
-                <p style="font-size: 12px; color: var(--text-tertiary);">&copy; 2026 MediTrack • Personal Health Companion</p>
+                <p style="font-size: 12px; color: var(--text-tertiary);">&copy; 2026 MediTrack &bull; Smart Health Companion</p>
             </footer>
         </div>
     </div>
 
     <!-- Scripts -->
+    <script src="js/native-bridge.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
 </body>

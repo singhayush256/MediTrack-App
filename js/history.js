@@ -28,6 +28,51 @@ function initHistoryPage() {
     if (clearBtn) {
         clearBtn.addEventListener("click", clearUserHistory);
     }
+
+    let exportBtn = document.getElementById("export-history-btn");
+    if (exportBtn) {
+        exportBtn.addEventListener("click", exportHealthSummary);
+    }
+}
+
+async function exportHealthSummary() {
+    const user = typeof getCurrentUser === "function" ? getCurrentUser() : null;
+    const meds = typeof getUserMedicines === "function" ? getUserMedicines() : [];
+    const logs = typeof getUserMedicineLogs === "function" ? getUserMedicineLogs() : [];
+    const vitals = typeof getUserHealthReadings === "function" ? getUserHealthReadings() : [];
+
+    const lines = [
+        `MediTrack Health Report — ${user ? user.userName : "Patient"} (${user ? user.userId : ""})`,
+        `Generated: ${new Date().toLocaleString()}`,
+        "",
+        `Active Medicines (${meds.length}):`,
+        ...meds.map(m => `- ${m.name} (${m.dosage}) at ${m.time} [${m.isTaken ? "Taken" : "Pending"}]`),
+        "",
+        `Recent Vitals (${vitals.length}):`,
+        ...vitals.slice(0, 5).map(v => `- ${v.date}: BP ${v.systolic}/${v.diastolic} mmHg, HR ${v.heartRate} bpm, SpO2 ${v.oxygen}%, Weight ${v.weight} kg`),
+        "",
+        `Recent Dose Logs (${logs.length}):`,
+        ...logs.slice(0, 10).map(l => `- ${l.date} ${l.time}: ${l.name} (${l.dosage}) - ${l.status}`)
+    ];
+    const reportText = lines.join("\n");
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "MediTrack Health Report", text: reportText });
+            return;
+        } catch (e) {}
+    }
+
+    const blob = new Blob([reportText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `MediTrack_Report_${new Date().toISOString().split("T")[0]}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Health report exported.", "success");
 }
 
 function renderHistoryTimeline() {
@@ -106,9 +151,7 @@ function renderHistoryTimeline() {
 }
 
 function clearUserHistory() {
-    if (confirm("Are you sure you want to clear your medicine activity logs?")) {
-        saveUserMedicineLogs([]);
-        showToast("Medicine history cleared.", "info");
-        renderHistoryTimeline();
-    }
+    saveUserMedicineLogs([]);
+    showToast("Medicine history cleared.", "info");
+    renderHistoryTimeline();
 }

@@ -85,12 +85,17 @@ function initThemeToggle() {
         btn.addEventListener("click", () => {
             let activeTheme = document.documentElement.getAttribute("data-theme");
             let nextTheme = activeTheme === "dark" ? "light" : "dark";
-            
+
             document.documentElement.setAttribute("data-theme", nextTheme);
             localStorage.setItem("meditrack_theme", nextTheme);
             updateThemeToggleButtons(nextTheme);
-            
-            showToast(`Switched to ${nextTheme === "dark" ? "Dark Mode 🌙" : "Light Mode ☀️"}`, "info");
+
+            if (typeof MediNative !== "undefined") {
+                MediNative.syncStatusBar(nextTheme);
+                MediNative.haptic("light");
+            }
+
+            showToast(`Switched to ${nextTheme === "dark" ? "Dark Mode" : "Light Mode"}`, "info");
         });
     });
 }
@@ -258,6 +263,20 @@ function initScrollReveal() {
 // 7. UI PROFILE & NAVIGATION UTILITIES
 // -------------------------------------------------------------
 
+function escapeHTML(str) {
+    if (!str) return "";
+    return String(str).replace(/[&<>'"]/g,
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+    );
+}
+
+function getTimeGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return "Good morning";
+    if (h < 17) return "Good afternoon";
+    return "Good evening";
+}
+
 function updateUserProfileUI() {
     let currentUser = getCurrentUser();
     if (!currentUser) return;
@@ -269,23 +288,147 @@ function updateUserProfileUI() {
     let dateDisplay = document.getElementById("current-date-display");
 
     if (userNameElem) userNameElem.textContent = currentUser.userName;
-    if (userIdElem) userIdElem.textContent = `ID: ${currentUser.userId}`;
+    if (userIdElem) {
+        userIdElem.textContent = currentUser.role === "Doctor"
+            ? `${currentUser.specialization || "Specialist"} • ${currentUser.userId}`
+            : `ID: ${currentUser.userId}`;
+    }
     if (avatarElem) avatarElem.textContent = currentUser.userName.charAt(0).toUpperCase();
 
     if (dashboardGreeting) {
-        dashboardGreeting.textContent = `Good morning, ${currentUser.userName} 👋`;
+        const firstName = currentUser.userName.split(" ")[0];
+        dashboardGreeting.textContent = `${getTimeGreeting()}, ${firstName} 👋`;
     }
 
     if (dateDisplay) {
         let now = new Date();
-        let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        let options = { weekday: 'short', month: 'short', day: 'numeric' };
         dateDisplay.textContent = now.toLocaleDateString('en-US', options);
     }
 
     renderHealthEnergyScoreUI();
+    updateNotificationBadge();
+}
+
+function getPendingNotifications() {
+    const user = typeof getCurrentUser === "function" ? getCurrentUser() : null;
+    if (!user) return [];
+    const items = [];
+    const meds = getUserMedicines();
+    meds.filter(m => !m.isTaken).forEach(m => {
+        items.push({
+            id: `med_${m.id}`,
+            title: `Dose Pending: ${m.name}`,
+            sub: `${m.dosage} • Scheduled at ${formatTime12Hour(m.time) || m.time}`,
+            href: "medicines.html",
+            badge: "Medication"
+        });
+    });
+
+    if (typeof firestoreDB !== "undefined") {
+        const rx = firestoreDB.getCollection("prescriptions").filter(r => r.patientId === user.userId);
+        rx.slice(0, 2).forEach(r => {
+            items.push({
+                id: `rx_${r.id}`,
+                title: `Rx by ${r.doctorName || "Doctor"}`,
+                sub: `${r.medicineName} (${r.dosage}) • ${r.frequency || ""}`,
+                href: "medicines.html",
+                badge: "Prescription"
+            });
+        });
+    }
+
+    const vitals = getUserHealthReadings();
+    if (vitals.length === 0) {
+        items.push({
+            id: "vit_empty",
+            title: "Log Today's Vitals",
+            sub: "Record BP, heart rate, and SpO2 to keep your Health Score accurate.",
+            href: "vitals.html",
+            badge: "Reminder"
+        });
+    }
+    return items;
+}
+
+function updateNotificationBadge() {
+    const count = getPendingNotifications().length;
+    document.querySelectorAll(".notif-badge-dot").forEach(dot => {
+        dot.style.display = count > 0 ? "flex" : "none";
+        dot.textContent = count > 9 ? "9+" : String(count);
+    });
+}
+
+function toggleNotificationDrawer() {
+    let drawer = document.getElementById("notif-drawer");
+    if (!drawer) {
+        drawer = document.createElement("div");
+        drawer.id = "notif-drawer";
+        drawer.className = "notif-drawer";
+        document.body.appendChild(drawer);
+    }
+
+    if (drawer.classList.contains("active")) {
+        drawer.classList.remove("active");
+        return;
+    }
+
+    const items = getPendingNotifications();
+    drawer.innerHTML = `
+        <div class="notif-drawer-card">
+            <div class="notif-drawer-head">
+                <div>
+                    <div style="font-weight:800;font-size:16px;">Care Notifications</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">${items.length} active update${items.length === 1 ? "" : "s"}</div>
+                </div>
+                <button class="notif-close-btn" aria-label="Close notifications">&times;</button>
+            </div>
+            <div class="notif-drawer-list">
+                ${items.length === 0
+                    ? `<div style="padding:28px;text-align:center;color:var(--text-secondary);font-size:13.5px;">All caught up! Your daily medicines &amp; vitals are on track.</div>`
+                    : items.map(n => `
+                        <a href="${n.href}" class="notif-item">
+                            <span class="badge badge-info" style="align-self:flex-start;">${n.badge}</span>
+                            <div style="font-weight:700;font-size:14px;color:var(--text-primary);margin-top:4px;">${n.title}</div>
+                            <div style="font-size:12.5px;color:var(--text-secondary);">${n.sub}</div>
+                        </a>
+                    `).join("")
+                }
+            </div>
+        </div>
+    `;
+    drawer.querySelector(".notif-close-btn").addEventListener("click", () => drawer.classList.remove("active"));
+    drawer.addEventListener("click", (e) => {
+        if (e.target === drawer) drawer.classList.remove("active");
+    });
+    drawer.classList.add("active");
+    if (typeof MediNative !== "undefined") MediNative.haptic("light");
+}
+
+function initMobileTopBarNotifications() {
+    const topBar = document.querySelector(".mobile-top-bar");
+    if (!topBar) return;
+    const rightGroup = topBar.lastElementChild;
+    if (!rightGroup || rightGroup.querySelector(".notif-bell-btn")) return;
+
+    const bellBtn = document.createElement("button");
+    bellBtn.className = "notif-bell-btn";
+    bellBtn.setAttribute("aria-label", "Notifications");
+    bellBtn.innerHTML = `
+        <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge-dot" style="display:none;">0</span>
+    `;
+    bellBtn.addEventListener("click", toggleNotificationDrawer);
+    rightGroup.insertBefore(bellBtn, rightGroup.firstChild);
+    updateNotificationBadge();
 }
 
 function showToast(message, type = "info") {
+    if (typeof MediNative !== "undefined") {
+        if (type === "success") MediNative.haptic("success");
+        else if (type === "danger") MediNative.haptic("warning");
+    }
+
     let container = document.getElementById("toast-container");
     if (!container) {
         container = document.createElement("div");
@@ -296,7 +439,7 @@ function showToast(message, type = "info") {
 
     let toast = document.createElement("div");
     toast.className = `toast ${type}`;
-    
+
     let icon = "ℹ️";
     if (type === "success") icon = "✓";
     if (type === "danger") icon = "⚠️";
@@ -364,21 +507,21 @@ function initMobileBottomNav() {
 
     let currentPath = window.location.pathname.split("/").pop() || "index.html";
     let currentUser = typeof getCurrentUser === "function" ? getCurrentUser() : null;
-    let isDoctor = currentUser && currentUser.role === "doctor";
+    let isDoctor = currentUser && (currentUser.role || "").toLowerCase() === "doctor";
 
     const navItems = isDoctor
         ? [
-            { href: "doctor.html", label: "Portal", icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>` },
+            { href: "doctor.html", label: "Patients", icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>` },
             { href: "ai-services.html", label: "AI & OCR", icon: `<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>` },
             { href: "history.html", label: "History", icon: `<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>` },
-            { href: "settings.html", label: "Settings", icon: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` }
+            { href: "settings.html", label: "Profile", icon: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` }
         ]
         : [
             { href: "index.html", label: "Home", icon: `<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>` },
             { href: "medicines.html", label: "Meds", icon: `<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>` },
             { href: "vitals.html", label: "Vitals", icon: `<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>` },
-            { href: "ai-services.html", label: "AI", icon: `<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>` },
-            { href: "settings.html", label: "Settings", icon: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` }
+            { href: "ai-services.html", label: "AI Care", icon: `<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>` },
+            { href: "settings.html", label: "Profile", icon: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` }
         ];
 
     const nav = document.createElement("nav");
@@ -391,7 +534,23 @@ function initMobileBottomNav() {
         </a>
     `).join("");
 
+    nav.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+            if (typeof MediNative !== "undefined") MediNative.haptic("light");
+        });
+    });
+
     document.body.appendChild(nav);
+}
+
+function adaptSidebarForApp() {
+    const isNative = typeof MediNative !== "undefined" && MediNative.isNative();
+    if (isNative) {
+        const landingLinks = document.querySelectorAll('.sidebar-menu a[href="landing.html"]');
+        landingLinks.forEach(el => {
+            el.style.display = "none";
+        });
+    }
 }
 
 function initPWAAndInstallPrompt() {
@@ -457,7 +616,9 @@ document.addEventListener("DOMContentLoaded", () => {
         updateUserProfileUI();
     }
     highlightActiveNav();
+    adaptSidebarForApp();
     initMobileSidebar();
+    initMobileTopBarNotifications();
     initMobileBottomNav();
     initPWAAndInstallPrompt();
     initScrollableBackground();
