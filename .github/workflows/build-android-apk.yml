@@ -6,9 +6,6 @@ on:
       - main
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -37,19 +34,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../MediTrack.apk
 
-      - name: Upload MediTrack APK Artifact
+      - name: Upload MediTrack APK
         uses: actions/upload-artifact@v4
         with:
           name: MediTrack-debug-apk
-          path: MediTrack.apk
-
-      - name: Publish Direct APK to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: MediTrack Android App (Latest)
-          body: "Direct installable Android APK for MediTrack v2.5.0. Tap MediTrack.apk below on your Android phone to download and install directly without extracting any ZIP."
-          files: MediTrack.apk
-          make_latest: true
+          path: android/app/build/outputs/apk/debug/app-debug.apk

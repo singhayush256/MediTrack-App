@@ -14,7 +14,6 @@ document.addEventListener("DOMContentLoaded", () => {
 function initSettingsPage() {
     renderUserProfileDetails();
     setupDataManagementButtons();
-    setupProfileEditorAndBackup();
 }
 
 /**
@@ -26,97 +25,9 @@ function renderUserProfileDetails() {
 
     let nameElem = document.getElementById("settings-user-name");
     let idElem = document.getElementById("settings-user-id");
-    let extraLabel = document.getElementById("settings-extra-label");
-    let extraVal = document.getElementById("settings-extra-value");
 
     if (nameElem) nameElem.textContent = currentUser.userName;
-    if (idElem) idElem.textContent = `${currentUser.userId} • ${currentUser.role || "Patient"}`;
-
-    if (extraLabel && extraVal) {
-        if (currentUser.role === "Doctor") {
-            extraLabel.textContent = "Clinical Practice";
-            extraVal.textContent = `${currentUser.specialization || "General Medicine"} • ${currentUser.hospital || "MediTrack Network"}`;
-        } else {
-            extraLabel.textContent = "Age & Blood Group";
-            extraVal.textContent = `${currentUser.age || 26} yrs • ${currentUser.bloodGroup || "O+"}`;
-        }
-    }
-}
-
-function setupProfileEditorAndBackup() {
-    const editBtn = document.getElementById("edit-profile-btn");
-    const modal = document.getElementById("edit-profile-modal");
-    const closeBtn = document.getElementById("profile-modal-close");
-    const cancelBtn = document.getElementById("profile-modal-cancel");
-    const form = document.getElementById("edit-profile-form");
-    const exportBtn = document.getElementById("export-backup-btn");
-
-    const closeModal = () => { if (modal) modal.classList.remove("active"); };
-
-    if (editBtn && modal) {
-        editBtn.addEventListener("click", () => {
-            const user = getCurrentUser();
-            if (!user) return;
-            document.getElementById("profile-edit-name").value = user.userName || "";
-            const isDoc = user.role === "Doctor";
-            document.getElementById("profile-patient-fields").style.display = isDoc ? "none" : "grid";
-            document.getElementById("profile-doctor-fields").style.display = isDoc ? "flex" : "none";
-            if (isDoc) {
-                document.getElementById("profile-edit-spec").value = user.specialization || "";
-            } else {
-                document.getElementById("profile-edit-age").value = user.age || 26;
-                document.getElementById("profile-edit-blood").value = user.bloodGroup || "O+";
-            }
-            modal.classList.add("active");
-        });
-    }
-
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
-
-    if (form) {
-        form.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const user = getCurrentUser();
-            if (!user || typeof FirebaseAuthService === "undefined") return;
-            const updates = { userName: document.getElementById("profile-edit-name").value.trim() };
-            if (user.role === "Doctor") {
-                updates.specialization = document.getElementById("profile-edit-spec").value.trim();
-            } else {
-                updates.age = parseInt(document.getElementById("profile-edit-age").value, 10) || 26;
-                updates.bloodGroup = document.getElementById("profile-edit-blood").value;
-            }
-            FirebaseAuthService.updateCurrentUserProfile(updates);
-            renderUserProfileDetails();
-            if (typeof updateUserProfileUI === "function") updateUserProfileUI();
-            closeModal();
-            showToast("Profile updated!", "success");
-        });
-    }
-
-    if (exportBtn) {
-        exportBtn.addEventListener("click", () => {
-            const user = getCurrentUser();
-            if (!user) return;
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                profile: { userId: user.userId, userName: user.userName, role: user.role },
-                medicines: getUserMedicines(),
-                vitals: getUserHealthReadings(),
-                logs: getUserMedicineLogs()
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `MediTrack_Backup_${user.userId}.json`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            URL.revokeObjectURL(url);
-            showToast("Health data backup exported.", "success");
-        });
-    }
+    if (idElem) idElem.textContent = currentUser.userId;
 }
 
 /**
@@ -166,7 +77,7 @@ function setupDataManagementButtons() {
         clearAllBtn.addEventListener("click", () => {
             openConfirmModal(
                 "⚠️ DANGER: Clear ALL My Data",
-                "Are you sure you want to delete ALL your medicines, health vitals, and history records? Other accounts on this device will not be affected.",
+                "Are you sure you want to delete ALL your medicines, health vitals, and history records? Other demo user accounts will NOT be affected.",
                 clearAllUserData
             );
         });

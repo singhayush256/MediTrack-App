@@ -90,16 +90,9 @@ function checkAuth() {
     let currentUser = getCurrentUser();
 
     if (protectedPages.includes(currentPage) && !currentUser) {
-        const hasOnboarded = localStorage.getItem("meditrack_onboarded") === "1";
-        window.location.href = hasOnboarded ? "login.html" : "onboarding.html";
+        // User not logged in, redirect to login page
+        window.location.href = "login.html";
     }
-}
-
-function registerUser(payload) {
-    if (typeof FirebaseAuthService !== "undefined" && typeof FirebaseAuthService.registerAccount === "function") {
-        return FirebaseAuthService.registerAccount(payload);
-    }
-    return { success: false, message: "Registration service unavailable." };
 }
 
 // Automatically check authentication on page load
@@ -117,46 +110,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
             let result = loginUser(userIdVal, passVal);
             if (result.success) {
-                if (typeof MediNative !== "undefined") MediNative.haptic("success");
+                // Initialize sample data for this user if first login
                 if (typeof initializeUserSampleData === "function") {
                     initializeUserSampleData(result.user.userId);
                 }
-                window.location.href = result.user.role === "Doctor" ? "doctor.html" : "index.html";
-            } else {
-                if (typeof MediNative !== "undefined") MediNative.haptic("error");
-                if (errorAlert) {
-                    errorAlert.textContent = result.message;
-                    errorAlert.style.display = "block";
-                }
-            }
-        });
-    }
 
-    // Initialize Sign-Up Form Handler if present on login.html
-    let signupForm = document.getElementById("signup-form");
-    if (signupForm) {
-        signupForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            let errorAlert = document.getElementById("login-error-alert");
-            const payload = {
-                userName: document.getElementById("signup-name").value,
-                email: document.getElementById("signup-email").value,
-                role: document.getElementById("signup-role").value,
-                age: document.getElementById("signup-age") ? document.getElementById("signup-age").value : 26,
-                bloodGroup: document.getElementById("signup-blood") ? document.getElementById("signup-blood").value : "O+",
-                specialization: document.getElementById("signup-spec") ? document.getElementById("signup-spec").value : "",
-                password: document.getElementById("signup-password").value
-            };
-
-            const result = registerUser(payload);
-            if (result.success) {
-                if (typeof MediNative !== "undefined") MediNative.haptic("success");
-                if (typeof initializeUserSampleData === "function") {
-                    initializeUserSampleData(result.user.userId);
+                if (result.user.role === "Doctor") {
+                    window.location.href = "doctor.html";
+                } else {
+                    window.location.href = "index.html";
                 }
-                window.location.href = result.user.role === "Doctor" ? "doctor.html" : "index.html";
             } else {
-                if (typeof MediNative !== "undefined") MediNative.haptic("error");
                 if (errorAlert) {
                     errorAlert.textContent = result.message;
                     errorAlert.style.display = "block";
@@ -167,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /**
- * Helper function called by quick-access demo chips to sign in directly.
+ * Helper function called by demo chip buttons on login page to quick-fill credentials.
  */
 function fillDemoLogin(userId, password) {
     let idInput = document.getElementById("user-id-input");

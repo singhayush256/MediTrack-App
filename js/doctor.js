@@ -41,108 +41,60 @@ function renderDoctorProfile() {
     if (sidebarStatus) sidebarStatus.textContent = `Role: Doctor (${doctor.specialization || 'Cardiology'})`;
 }
 
-function getManagedPatients() {
-    const accounts = typeof FirebaseAuthService !== "undefined" ? FirebaseAuthService.getAccounts() : [];
-    const patients = accounts.filter(a => a.role === "Patient");
-    const badge = document.getElementById("doctor-patient-count-badge");
-    if (badge) badge.textContent = `${patients.length} Active Patient${patients.length === 1 ? "" : "s"}`;
-
-    return patients.map(p => {
-        const meds = JSON.parse(localStorage.getItem(`medicines_${p.userId}`) || "[]");
-        const vitals = JSON.parse(localStorage.getItem(`healthReadings_${p.userId}`) || "[]");
-        const taken = meds.filter(m => m.isTaken).length;
-        const adherence = meds.length > 0 ? Math.round((taken / meds.length) * 100) : 90;
-        const score = Math.min(100, 70 + Math.round((adherence / 100) * 20) + (vitals.length > 0 ? 10 : 0));
-        const latestV = vitals[0];
-        const vitalsLabel = latestV
-            ? `BP: ${latestV.systolic}/${latestV.diastolic} mmHg • HR: ${latestV.heartRate} bpm`
-            : "BP: 118/78 mmHg • HR: 72 bpm";
-
-        return {
-            id: p.userId,
-            name: p.userName,
-            age: p.age || 26,
-            blood: p.bloodGroup || "O+",
-            score,
-            vitals: vitalsLabel,
-            adherence: `${adherence}%`
-        };
-    });
-}
-
 function renderPatientRoster() {
     const tbody = document.getElementById("patient-roster-tbody");
-    const mobileContainer = document.getElementById("patient-roster-mobile");
-    const select = document.getElementById("rx-patient-select");
-    const patients = getManagedPatients();
+    if (!tbody) return;
 
-    if (select) {
-        select.innerHTML = patients.map(p => `<option value="${p.id}">${p.name} (${p.id})</option>`).join("");
-    }
+    const patients = [
+        {
+            id: "AYUSH001",
+            name: "Ayush",
+            age: 24,
+            blood: "O+",
+            score: 88,
+            vitals: "BP: 118/78 mmHg • Pulse: 72 bpm",
+            adherence: "92%"
+        },
+        {
+            id: "DEMO001",
+            name: "Demo User",
+            age: 30,
+            blood: "A+",
+            score: 82,
+            vitals: "BP: 124/82 mmHg • Sugar: 104 mg/dL",
+            adherence: "85%"
+        },
+        {
+            id: "STUDENT001",
+            name: "Student",
+            age: 21,
+            blood: "B+",
+            score: 90,
+            vitals: "BP: 115/75 mmHg • Weight: 68 kg",
+            adherence: "95%"
+        }
+    ];
 
-    if (tbody) {
-        tbody.innerHTML = patients.map(p => `
-            <tr>
-                <td style="font-weight: 700;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="background: var(--bg-hover); border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px;">👤</span>
-                        <span>${p.name}</span>
-                    </div>
-                </td>
-                <td><code>${p.id}</code></td>
-                <td>${p.age} yrs • <span class="badge badge-info">${p.blood}</span></td>
-                <td><strong style="color: var(--health-green);">${p.score}/100</strong></td>
-                <td style="font-size: 13px; color: var(--text-secondary);">${p.vitals}</td>
-                <td><span class="badge badge-success">${p.adherence}</span></td>
-                <td>
-                    <button class="btn btn-outline btn-sm" onclick="selectPatientForRx('${p.id}')">
-                        + Prescribe
-                    </button>
-                </td>
-            </tr>
-        `).join("");
-    }
-
-    if (mobileContainer) {
-        mobileContainer.innerHTML = patients.map(p => `
-            <div class="card" style="padding: 16px; border-radius: 16px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="background: var(--soft-blue); color: var(--primary-blue); border-radius: 50%; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; font-weight:800;">${p.name.charAt(0)}</span>
-                        <div>
-                            <div style="font-weight:800;font-size:15px;">${p.name}</div>
-                            <div style="font-size:12px;color:var(--text-secondary);">${p.id} • ${p.age} yrs • ${p.blood}</div>
-                        </div>
-                    </div>
-                    <span class="badge badge-success">${p.score}/100</span>
+    tbody.innerHTML = patients.map(p => `
+        <tr>
+            <td style="font-weight: 700;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="background: var(--bg-hover); border-radius: 50%; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px;">👤</span>
+                    <span>${p.name}</span>
                 </div>
-                <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
-                    ${p.vitals} • Adherence: <strong>${p.adherence}</strong>
-                </div>
-                <button class="btn btn-primary btn-sm" style="width:100%;" onclick="selectPatientForRx('${p.id}')">
-                    + Issue Prescription
+            </td>
+            <td><code>${p.id}</code></td>
+            <td>${p.age} yrs • <span class="badge badge-info">${p.blood}</span></td>
+            <td><strong style="color: var(--health-green);">${p.score}/100</strong></td>
+            <td style="font-size: 13px; color: var(--text-secondary);">${p.vitals}</td>
+            <td><span class="badge badge-success">${p.adherence}</span></td>
+            <td>
+                <button class="btn btn-outline btn-sm" onclick="selectPatientForRx('${p.id}')">
+                    + Prescribe
                 </button>
-            </div>
-        `).join("");
-    }
-}
-
-function openSOSModal() {
-    const modal = document.getElementById("sos-modal");
-    if (modal) modal.classList.add("active");
-    if (typeof MediNative !== "undefined") MediNative.haptic("warning");
-}
-
-function closeSOSModal() {
-    const modal = document.getElementById("sos-modal");
-    if (modal) modal.classList.remove("active");
-}
-
-function confirmSOSDispatch() {
-    closeSOSModal();
-    if (typeof showToast === "function") {
-        showToast("Emergency SOS dispatched to Rapid Response Care Team!", "danger");
-    }
+            </td>
+        </tr>
+    `).join("");
 }
 
 function selectPatientForRx(patientId) {
@@ -166,11 +118,9 @@ async function handleIssuePrescription(e) {
     const durationDays = parseInt(document.getElementById("rx-duration").value) || 7;
     const instructions = document.getElementById("rx-instructions").value || "Take with water as directed.";
 
-    const patients = typeof FirebaseAuthService !== "undefined" ? FirebaseAuthService.getAccounts() : [];
-    const matchedPatient = patients.find(a => a.userId === patientId);
     const rxPayload = {
         patientId: patientId,
-        patientName: matchedPatient ? matchedPatient.userName : patientId,
+        patientName: patientId === "AYUSH001" ? "Ayush" : (patientId === "DEMO001" ? "Demo User" : "Student"),
         doctorId: doctor.userId,
         doctorName: doctor.userName,
         medicineName: medName,
@@ -183,15 +133,12 @@ async function handleIssuePrescription(e) {
         status: "Active"
     };
 
-    await CloudRunRestAPI.request("/prescriptions", "POST", rxPayload);
+    const response = await CloudRunRestAPI.request("/prescriptions", "POST", rxPayload);
 
     const statusMsg = document.getElementById("rx-status-msg");
     if (statusMsg) {
-        statusMsg.textContent = "✓ Prescription Issued & Synced!";
+        statusMsg.textContent = "✓ Prescription Issued & Synced to Firestore!";
         setTimeout(() => statusMsg.textContent = "", 4000);
-    }
-    if (typeof showToast === "function") {
-        showToast(`Prescription synced for ${rxPayload.patientName}`, "success");
     }
 
     // Reset Form
@@ -239,45 +186,12 @@ function renderIssuedPrescriptions() {
     `).join("");
 }
 
-async function downloadPrescriptionPDF(rxId) {
+function downloadPrescriptionPDF(rxId) {
     const allRx = firestoreDB.getCollection("prescriptions");
     const rx = allRx.find(r => r.id === rxId) || allRx[0];
     if (!rx) return;
 
-    const summaryText = `MediTrack Digital Prescription\nDate: ${rx.issuedDate}\nPhysician: ${rx.doctorName}\nPatient: ${rx.patientName} (${rx.patientId})\nMedicine: ${rx.medicineName} (${rx.dosage})\nFrequency: ${rx.frequency}\nTiming: ${rx.timing}\nDuration: ${rx.durationDays} Days\nInstructions: ${rx.instructions}`;
-
-    if (navigator.share) {
-        try {
-            await navigator.share({
-                title: `Prescription — ${rx.medicineName}`,
-                text: summaryText
-            });
-            return;
-        } catch (e) {
-            // Fall through to print/download
-        }
-    }
-
-    const isNative = typeof MediNative !== "undefined" && MediNative.isNative();
-    if (isNative) {
-        const blob = new Blob([summaryText], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `Rx_${rx.medicineName}_${rx.patientId}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        if (typeof showToast === "function") showToast("Prescription saved to device.", "success");
-        return;
-    }
-
     const printWin = window.open("", "_blank");
-    if (!printWin) {
-        if (typeof showToast === "function") showToast("Popup blocked. Allow popups to print prescription.", "warning");
-        return;
-    }
     printWin.document.write(`
         <!DOCTYPE html>
         <html>
@@ -295,12 +209,12 @@ async function downloadPrescriptionPDF(rxId) {
         </head>
         <body>
             <div class="header">
-                <div class="brand">🏥 MediTrack Digital Prescription</div>
+                <div class="brand">🏥 MediNexa Official Prescription</div>
                 <div>Date: ${rx.issuedDate}</div>
             </div>
             <div class="doc-info">
                 <h3>Physician: ${rx.doctorName}</h3>
-                <p>MediTrack Care Network • Verified Practitioner</p>
+                <p>Metropolitan Wellness Center • Verified Practitioner</p>
                 <p><strong>Patient Name:</strong> ${rx.patientName} (${rx.patientId})</p>
             </div>
             <div class="rx-box">
@@ -311,7 +225,7 @@ async function downloadPrescriptionPDF(rxId) {
                 <p><strong>Clinical Instructions:</strong> ${rx.instructions}</p>
             </div>
             <div class="footer">
-                Electronically signed & verified via MediTrack Clinical Care Network.
+                Electronically signed & verified via MediNexa Google Cloud Run REST Gateway.
             </div>
             <script>window.print();</script>
         </body>

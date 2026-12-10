@@ -173,14 +173,14 @@ const firestoreDB = new LocalFirestoreDB();
 // -------------------------------------------------------------
 
 const FirebaseAuthService = {
-    getDefaultAccounts() {
+    getAccounts() {
         return [
             {
                 userId: "AYUSH001",
                 password: "1234",
-                userName: "Ayush Singh",
+                userName: "Ayush",
                 role: "Patient",
-                email: "ayush@meditrack.health",
+                email: "ayush@example.com",
                 age: 24,
                 bloodGroup: "O+",
                 doctor: "Dr. Sarah Smith"
@@ -188,12 +188,22 @@ const FirebaseAuthService = {
             {
                 userId: "DEMO001",
                 password: "1234",
-                userName: "Demo Patient",
+                userName: "Demo User",
                 role: "Patient",
-                email: "demo@meditrack.health",
+                email: "demo@example.com",
                 age: 30,
                 bloodGroup: "A+",
                 doctor: "Dr. Rajesh Rao"
+            },
+            {
+                userId: "STUDENT001",
+                password: "1234",
+                userName: "Student",
+                role: "Patient",
+                email: "student@example.com",
+                age: 21,
+                bloodGroup: "B+",
+                doctor: "Dr. Sarah Smith"
             },
             {
                 userId: "DR_SMITH",
@@ -202,7 +212,7 @@ const FirebaseAuthService = {
                 role: "Doctor",
                 specialization: "Cardiology",
                 hospital: "Metropolitan Wellness Center",
-                email: "sarah.smith@meditrack.health"
+                email: "sarah.smith@meditrack.org"
             },
             {
                 userId: "DR_RAO",
@@ -211,96 +221,9 @@ const FirebaseAuthService = {
                 role: "Doctor",
                 specialization: "Endocrinology",
                 hospital: "City Health Institute",
-                email: "rajesh.rao@meditrack.health"
+                email: "rajesh.rao@meditrack.org"
             }
         ];
-    },
-
-    getRegisteredAccounts() {
-        try {
-            const raw = localStorage.getItem("meditrack_registered_accounts");
-            return raw ? JSON.parse(raw) : [];
-        } catch (e) {
-            return [];
-        }
-    },
-
-    getAccounts() {
-        const defaults = this.getDefaultAccounts();
-        const custom = this.getRegisteredAccounts();
-        const customMap = new Map(custom.map(acc => [acc.userId, acc]));
-        const merged = defaults.map(acc => customMap.get(acc.userId) || acc);
-        custom.forEach(acc => {
-            if (!defaults.some(d => d.userId === acc.userId)) {
-                merged.push(acc);
-            }
-        });
-        return merged;
-    },
-
-    registerAccount(payload) {
-        const cleanName = (payload.userName || "").trim();
-        const cleanEmail = (payload.email || "").trim().toLowerCase();
-        const cleanPass = (payload.password || "").trim();
-        const role = payload.role === "Doctor" ? "Doctor" : "Patient";
-
-        if (!cleanName || cleanPass.length < 4) {
-            return { success: false, message: "Enter your full name and a password (min 4 characters)." };
-        }
-
-        let userId = (payload.userId || "").trim().toUpperCase().replace(/[^A-Z0-9_]/g, "");
-        if (!userId) {
-            const prefix = role === "Doctor" ? "DR_" : "MT_";
-            const slug = cleanName.split(/\s+/)[0].toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) || "USER";
-            userId = `${prefix}${slug}${Math.floor(100 + Math.random() * 900)}`;
-        }
-
-        const existing = this.getAccounts().find(
-            acc => acc.userId === userId || (cleanEmail && acc.email && acc.email.toLowerCase() === cleanEmail)
-        );
-        if (existing) {
-            return { success: false, message: "An account with this ID or email already exists. Please sign in." };
-        }
-
-        const newAccount = {
-            userId,
-            password: cleanPass,
-            userName: cleanName,
-            role,
-            email: cleanEmail || `${userId.toLowerCase()}@meditrack.health`,
-            age: parseInt(payload.age, 10) || 26,
-            bloodGroup: payload.bloodGroup || "O+",
-            specialization: role === "Doctor" ? (payload.specialization || "General Medicine") : undefined,
-            hospital: role === "Doctor" ? (payload.hospital || "MediTrack Care Network") : undefined,
-            doctor: role === "Patient" ? "Dr. Sarah Smith" : undefined,
-            createdAt: new Date().toISOString()
-        };
-
-        const custom = this.getRegisteredAccounts();
-        custom.push(newAccount);
-        localStorage.setItem("meditrack_registered_accounts", JSON.stringify(custom));
-
-        localStorage.setItem("currentUserId", newAccount.userId);
-        localStorage.setItem("currentUserRole", newAccount.role);
-        localStorage.setItem("meditrack_onboarded", "1");
-
-        return { success: true, user: newAccount };
-    },
-
-    updateCurrentUserProfile(updates) {
-        const current = this.getCurrentUser();
-        if (!current) return null;
-
-        const updated = { ...current, ...updates };
-        const custom = this.getRegisteredAccounts();
-        const idx = custom.findIndex(acc => acc.userId === current.userId);
-        if (idx !== -1) {
-            custom[idx] = updated;
-        } else {
-            custom.push(updated);
-        }
-        localStorage.setItem("meditrack_registered_accounts", JSON.stringify(custom));
-        return updated;
     },
 
     getCurrentUser() {
@@ -311,22 +234,17 @@ const FirebaseAuthService = {
     },
 
     login(userIdInput, passwordInput) {
-        const cleanInput = userIdInput.trim();
-        const cleanId = cleanInput.toUpperCase();
-        const cleanEmail = cleanInput.toLowerCase();
+        const cleanId = userIdInput.trim().toUpperCase();
         const cleanPass = passwordInput.trim();
         const accounts = this.getAccounts();
-        const found = accounts.find(
-            acc => (acc.userId === cleanId || (acc.email && acc.email.toLowerCase() === cleanEmail)) && acc.password === cleanPass
-        );
+        const found = accounts.find(acc => acc.userId === cleanId && acc.password === cleanPass);
 
         if (found) {
             localStorage.setItem("currentUserId", found.userId);
             localStorage.setItem("currentUserRole", found.role);
-            localStorage.setItem("meditrack_onboarded", "1");
             return { success: true, user: found };
         } else {
-            return { success: false, message: "Invalid User ID / Email or Password." };
+            return { success: false, message: "Invalid User ID or Password." };
         }
     },
 
@@ -387,41 +305,40 @@ const CloudStorageService = {
 
 const CloudRunRestAPI = {
     async request(endpoint, method = "GET", body = null) {
-        const customEndpoint = localStorage.getItem("meditrack_api_url");
-        const targetUrls = customEndpoint ? [customEndpoint] : ["https://medinexa-backend-api.onrender.com/api/v1"];
-
-        if (navigator.onLine) {
-            for (const backendBase of targetUrls) {
-                const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-                const timer = controller ? setTimeout(() => controller.abort(), 1500) : null;
-                try {
-                    const options = {
-                        method: method,
-                        headers: { "Content-Type": "application/json" },
-                        signal: controller ? controller.signal : undefined
-                    };
-                    if (body && (method === "POST" || method === "PUT")) {
-                        options.body = JSON.stringify(body);
-                    }
-
-                    const response = await fetch(`${backendBase}${endpoint}`, options);
-                    if (timer) clearTimeout(timer);
-                    if (response.ok) {
-                        const resData = await response.json();
-                        return { status: response.status, data: resData.data || resData, message: resData.message };
-                    }
-                } catch (err) {
-                    if (timer) clearTimeout(timer);
+        const renderLiveUrl = "https://medinexa-backend-api.onrender.com/api/v1";
+        const localUrl = "http://localhost:5000/api/v1";
+        
+        // Attempt fetch to live Render or local Express backend
+        const targetUrls = [renderLiveUrl, localUrl];
+        
+        for (const backendBase of targetUrls) {
+            try {
+                const options = {
+                    method: method,
+                    headers: { "Content-Type": "application/json" }
+                };
+                if (body && (method === "POST" || method === "PUT")) {
+                    options.body = JSON.stringify(body);
                 }
+
+                const response = await fetch(`${backendBase}${endpoint}`, options);
+                if (response.ok) {
+                    const resData = await response.json();
+                    console.log(`[Express REST Backend] ${method} ${backendBase}${endpoint}`, resData);
+                    return { status: response.status, data: resData.data || resData, message: resData.message };
+                }
+            } catch (err) {
+                // Try next endpoint URL
             }
         }
+        console.log(`[Local Fallback REST Engine] ${method} ${MEDITRACK_CLOUD_CONFIG.restEndpoint}${endpoint}`);
 
-        await new Promise(r => setTimeout(r, 120));
+        await new Promise(r => setTimeout(r, 200));
 
         const user = FirebaseAuthService.getCurrentUser();
 
         if (endpoint === "/health") {
-            return { status: 200, statusText: "OK", data: { service: "MediTrack Care Sync", state: "HEALTHY", uptime: "99.99%" } };
+            return { status: 200, statusText: "OK", data: { service: "Google Cloud Run Gateway", state: "HEALTHY", uptime: "99.99%" } };
         }
 
         if (endpoint === "/prescriptions" && method === "GET") {
@@ -434,11 +351,12 @@ const CloudRunRestAPI = {
 
         if (endpoint === "/prescriptions" && method === "POST") {
             const newRx = firestoreDB.addDocument("prescriptions", body);
-
+            
+            // Also append to patient's medicines list in localStorage
             const patientId = body.patientId;
             const medKey = `medicines_${patientId}`;
             const existingMeds = JSON.parse(localStorage.getItem(medKey) || "[]");
-
+            
             const newMed = {
                 id: Date.now(),
                 name: body.medicineName,
@@ -452,7 +370,7 @@ const CloudRunRestAPI = {
             existingMeds.push(newMed);
             localStorage.setItem(medKey, JSON.stringify(existingMeds));
 
-            return { status: 201, data: newRx, message: "Prescription issued & synced to patient schedule!" };
+            return { status: 201, data: newRx, message: "Prescription issued & synced to Patient Schedule!" };
         }
 
         return { status: 404, message: "Endpoint not found" };
@@ -460,7 +378,7 @@ const CloudRunRestAPI = {
 };
 
 // -------------------------------------------------------------
-// 5. CARE SYNC STATUS BAR INITIALIZER
+// 5. ARCHITECTURE STATUS BAR INITIALIZER
 // -------------------------------------------------------------
 
 function renderCloudArchitectureBar() {
@@ -469,17 +387,20 @@ function renderCloudArchitectureBar() {
 
     const user = FirebaseAuthService.getCurrentUser();
     const roleBadge = user ? `<span class="badge badge-role ${user.role.toLowerCase()}">${user.role}: ${user.userName}</span>` : "";
-    const onlineState = navigator.onLine ? "Cloud Sync Ready" : "Offline Vault Active";
 
     const html = `
         <div class="cloud-arch-bar">
             <div class="cloud-arch-left">
                 <span class="pulse-dot"></span>
-                <span class="arch-title">${onlineState}</span>
-                <span class="arch-tag">Private Health Vault</span>
+                <span class="arch-title">Google Cloud Infrastructure Active</span>
+                <span class="arch-tag">Firebase Hosting</span>
+                <span class="arch-tag">Cloud Run REST API</span>
+                <span class="arch-tag">Firestore DB</span>
+                <span class="arch-tag">Cloud Storage</span>
             </div>
             <div class="cloud-arch-right">
                 ${roleBadge}
+                <span class="arch-status-pill">⚡ Latency: 12ms</span>
             </div>
         </div>
     `;

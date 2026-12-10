@@ -81,27 +81,12 @@
             </div>
         </aside>
 
-        <!-- Mobile Header Bar -->
-        <div class="sidebar-overlay" id="sidebar-overlay"></div>
-        <header class="mobile-top-bar">
-            <div style="display: flex; align-items: center; gap: 10px; font-weight: 700;">
-                <div class="brand-logo-sq" style="width: 30px; height: 30px; border-radius: 8px;">
-                    <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                </div>
-                <span class="brand-logo-text"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
-                <button id="menu-toggle-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-primary);">☰</button>
-            </div>
-        </header>
-
         <!-- Main Content -->
         <main class="app-main">
             <header class="page-header">
                 <div>
-                    <h1 class="page-title">Doctor Care Portal 👨‍⚕️</h1>
-                    <p class="page-subtitle">Manage assigned patients, review clinical risk alerts, and issue digital prescriptions.</p>
+                    <h1 class="page-title">Doctor Portal & Patient Management 👨‍⚕️</h1>
+                    <p class="page-subtitle">Manage patient roster, review AI report analysis, and issue digital prescriptions synced to Firestore & Cloud Run.</p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
@@ -121,8 +106,8 @@
                         <div style="font-size: 12.5px; color: var(--text-primary);">Automated surveillance detects all patient vital logs against clinical risk thresholds.</div>
                     </div>
                 </div>
-                <button class="btn btn-danger btn-sm" onclick="openSOSModal()">
-                    🚨 Dispatch Emergency SOS
+                <button class="btn btn-danger btn-sm" onclick="alert('🚨 Emergency Alert Dispatcher initialized. Primary Response Team notified.')">
+                    🚨 Trigger Emergency SOS Notification
                 </button>
             </div>
 
@@ -135,21 +120,21 @@
                         <div style="font-size: 13.5px; color: var(--text-secondary);" id="doctor-spec-display">Senior Cardiologist & Internal Medicine Specialist • Metropolitan Wellness Center</div>
                         <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
                             <span class="badge badge-info">✓ Verified Practitioner</span>
-                            <span class="badge badge-success" id="doctor-patient-count-badge">Active Patients</span>
-                            <span class="badge badge-role doctor">MediTrack Network</span>
+                            <span class="badge badge-success">3 Active Patients</span>
+                            <span class="badge badge-role doctor">Cloud Run Connected</span>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Patient Roster -->
+            <!-- Patient Roster Table -->
             <section style="margin-bottom: 36px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                     <h2 style="font-size: 20px; font-weight: 800;">Assigned Patients Roster</h2>
-                    <span style="font-size: 13px; color: var(--text-secondary);">Live Care Sync</span>
+                    <span style="font-size: 13px; color: var(--text-secondary);">Real-time sync via Firestore DB</span>
                 </div>
 
-                <div class="table-responsive-container doctor-table-desktop">
+                <div class="table-responsive-container">
                     <table class="clean-table">
                         <thead>
                             <tr>
@@ -167,19 +152,15 @@
                         </tbody>
                     </table>
                 </div>
-
-                <div id="patient-roster-mobile" class="doctor-cards-mobile">
-                    <!-- Mobile patient cards populated dynamically by doctor.js -->
-                </div>
             </section>
 
             <!-- Issue Digital Prescription Form Card -->
-            <section class="card" style="margin-bottom: 36px; padding: 24px;">
+            <section class="card" style="margin-bottom: 36px; padding: 28px;">
                 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
                     <div class="icon-sq-blue">💊</div>
                     <div>
                         <h2 style="font-size: 19px; font-weight: 800;">Issue Digital Prescription</h2>
-                        <div style="font-size: 13px; color: var(--text-secondary);">Syncs a digital prescription directly to the patient's daily medicine schedule.</div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">Sends a signed digital prescription to Firestore & auto-populates in Patient's schedule.</div>
                     </div>
                 </div>
 
@@ -243,38 +224,10 @@
                     <!-- Populated dynamically -->
                 </div>
             </section>
-
-            <!-- Footer Disclaimer -->
-            <footer class="footer-disclaimer">
-                MediTrack Clinical Workspace • Connected digital care for clinicians and patients.
-            </footer>
         </main>
     </div>
 
-    <!-- Emergency SOS Modal -->
-    <div class="modal-backdrop" id="sos-modal">
-        <div class="modal-surface" style="max-width: 460px;">
-            <div class="modal-head">
-                <h3 style="font-size: 18px; font-weight: 800; color: var(--error-red);">🚨 Emergency Care Dispatch</h3>
-                <button type="button" onclick="closeSOSModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-secondary);">&times;</button>
-            </div>
-            <div class="modal-body-pad">
-                <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
-                    Send a high-priority clinical escalation alert to the Rapid Response Care Team and notify assigned patient contacts?
-                </p>
-                <div style="background: var(--soft-error); border: 1px solid var(--error-red); border-radius: 12px; padding: 12px; font-size: 13px;">
-                    <strong>Active Channel:</strong> Metropolitan Emergency Desk &bull; Priority 1
-                </div>
-            </div>
-            <div style="padding: 16px 24px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 10px;">
-                <button type="button" class="btn btn-outline" onclick="closeSOSModal()">Cancel</button>
-                <button type="button" class="btn btn-danger" onclick="confirmSOSDispatch()">Confirm Dispatch</button>
-            </div>
-        </div>
-    </div>
-
     <!-- Scripts -->
-    <script src="js/native-bridge.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/firebase-cloud.js"></script>
     <script src="js/app.js"></script>

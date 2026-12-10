@@ -10,8 +10,8 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
     <link rel="apple-touch-icon" href="assets/icon-192.png">
-    <title>Sign In — MediTrack</title>
-    <meta name="description" content="Sign in or create your MediTrack health companion account.">
+    <title>Login — MediTrack</title>
+    <meta name="description" content="Sign in to your MediTrack health companion session.">
     <link rel="stylesheet" href="css/style.css">
     <script>
         (function() {
@@ -24,193 +24,71 @@
 
     <div class="login-wrapper">
         <div class="login-card-m3">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <a href="onboarding.html" style="font-size: 12.5px; color: var(--text-secondary); text-decoration: none; font-weight: 600;">← Intro</a>
+            <div style="display: flex; justify-content: flex-end; margin-bottom: -20px;">
                 <button class="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Theme"></button>
             </div>
-
             <!-- Brand Header -->
-            <div style="text-align: center; margin-bottom: 24px;">
-                <div class="brand-link" style="justify-content: center; margin-bottom: 12px;">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <a href="landing.html" class="brand-link" style="justify-content: center; margin-bottom: 18px;">
                     <div class="brand-logo-sq">
                         <svg class="icon-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                     </div>
                     <span class="brand-logo-text" style="font-size: 22px;"><span class="logo-g-blue">M</span><span class="logo-g-red">e</span><span class="logo-g-yellow">d</span><span class="logo-g-green">i</span><span class="logo-g-blue">T</span><span class="logo-g-red">r</span><span class="logo-g-yellow">a</span><span class="logo-g-green">c</span><span class="logo-g-blue">k</span></span>
-                </div>
-                <h1 id="auth-heading" style="font-size: 23px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">Welcome back</h1>
-                <p id="auth-subheading" style="font-size: 13.5px; color: var(--text-secondary);">Access your personal health vault &amp; care schedule</p>
-            </div>
-
-            <!-- Segmented Tabs: Sign In / Create Account -->
-            <div class="auth-tabs" role="tablist">
-                <button type="button" class="auth-tab-btn active" id="tab-signin-btn">Sign In</button>
-                <button type="button" class="auth-tab-btn" id="tab-signup-btn">Create Account</button>
+                </a>
+                <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 6px;">Welcome back</h1>
+                <p style="font-size: 14px; color: var(--text-secondary);">Sign in to continue to your health dashboard</p>
             </div>
 
             <!-- Error Alert Container -->
-            <div id="login-error-alert" style="display: none; background: var(--soft-error); color: var(--error-red); padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; margin-bottom: 18px; border: 1px solid var(--error-red);"></div>
+            <div id="login-error-alert" style="display: none; background: var(--soft-error); color: var(--error-red); padding: 12px 16px; border-radius: var(--radius-md); font-size: 13.5px; margin-bottom: 22px; border: 1px solid var(--error-red);"></div>
 
-            <!-- Sign In Form -->
+            <!-- Quick Demo Login Account Chips -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; margin-bottom: 26px;">
+                <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                    👤 Patient Demo Accounts:
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('AYUSH001', '1234')">Ayush</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('DEMO001', '1234')">Demo User</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('STUDENT001', '1234')">Student</button>
+                </div>
+                <div style="font-size: 11px; font-weight: 700; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
+                    👨‍⚕️ Doctor Demo Accounts:
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('DR_SMITH', '1234')" style="border-color: var(--primary-blue); color: var(--primary-blue);">Dr. Sarah Smith</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="fillDemoLogin('DR_RAO', '1234')" style="border-color: var(--primary-blue); color: var(--primary-blue);">Dr. Rajesh Rao</button>
+                </div>
+            </div>
+
+            <!-- Login Form -->
             <form id="login-form">
-                <div class="field-group" style="margin-bottom: 16px;">
-                    <label for="user-id-input">Email or User ID *</label>
-                    <input type="text" id="user-id-input" placeholder="e.g. ayush@meditrack.health or AYUSH001" required autocomplete="username">
-                </div>
-
-                <div class="field-group" style="margin-bottom: 22px;">
-                    <label for="password-input">Password *</label>
-                    <input type="password" id="password-input" placeholder="Enter password" required autocomplete="current-password">
-                </div>
-
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-bottom: 16px;">
-                    Sign In →
-                </button>
-            </form>
-
-            <!-- Create Account Form -->
-            <form id="signup-form" style="display: none;">
-                <div class="field-group" style="margin-bottom: 14px;">
-                    <label for="signup-name">Full Name *</label>
-                    <input type="text" id="signup-name" placeholder="e.g. Rahul Sharma" required>
-                </div>
-
-                <div class="field-group" style="margin-bottom: 14px;">
-                    <label for="signup-email">Email Address *</label>
-                    <input type="email" id="signup-email" placeholder="you@example.com" required>
-                </div>
-
-                <div class="form-grid-2" style="margin-bottom: 14px;">
-                    <div class="field-group">
-                        <label for="signup-role">Account Role *</label>
-                        <select id="signup-role">
-                            <option value="Patient">Patient</option>
-                            <option value="Doctor">Doctor / Clinician</option>
-                        </select>
-                    </div>
-                    <div class="field-group" id="signup-patient-age-wrap">
-                        <label for="signup-age">Age</label>
-                        <input type="number" id="signup-age" placeholder="26" min="1" max="120" value="26">
-                    </div>
-                </div>
-
-                <div class="form-grid-2" id="signup-patient-extra" style="margin-bottom: 14px;">
-                    <div class="field-group full">
-                        <label for="signup-blood">Blood Group</label>
-                        <select id="signup-blood">
-                            <option value="O+">O+</option>
-                            <option value="A+">A+</option>
-                            <option value="B+">B+</option>
-                            <option value="AB+">AB+</option>
-                            <option value="O-">O-</option>
-                            <option value="A-">A-</option>
-                            <option value="B-">B-</option>
-                            <option value="AB-">AB-</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="field-group" id="signup-doctor-extra" style="display: none; margin-bottom: 14px;">
-                    <label for="signup-spec">Medical Specialization</label>
-                    <input type="text" id="signup-spec" placeholder="e.g. Cardiology, General Medicine">
-                </div>
-
                 <div class="field-group" style="margin-bottom: 20px;">
-                    <label for="signup-password">Create Password *</label>
-                    <input type="password" id="signup-password" placeholder="Minimum 4 characters" minlength="4" required>
+                    <label for="user-id-input">User ID *</label>
+                    <input type="text" id="user-id-input" placeholder="e.g. AYUSH001 or DR_SMITH" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-bottom: 16px;">
-                    Create MediTrack Account →
+                <div class="field-group" style="margin-bottom: 26px;">
+                    <label for="password-input">Password *</label>
+                    <input type="password" id="password-input" placeholder="Enter password (default: 1234)" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-bottom: 18px;">
+                    Sign in →
                 </button>
             </form>
 
-            <!-- Collapsible Quick Demo Mode -->
-            <div style="margin-top: 6px;">
-                <button type="button" class="demo-accordion-btn" id="toggle-demo-panel-btn">
-                    <span>⚡ Quick Demo Access (Patient &amp; Doctor)</span>
-                    <span id="demo-chevron">▾</span>
-                </button>
-                <div id="demo-accounts-panel" style="display: none; background: var(--bg-page); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; margin-top: 10px;">
-                    <div style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
-                        Patient Accounts (1-Tap Fill)
-                    </div>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="quickDemoLogin('AYUSH001', '1234')">Ayush Singh</button>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="quickDemoLogin('DEMO001', '1234')">Demo Patient</button>
-                    </div>
-                    <div style="font-size: 11px; font-weight: 700; color: var(--primary-blue); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
-                        Doctor Workspace
-                    </div>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="quickDemoLogin('DR_SMITH', '1234')" style="border-color: var(--primary-blue); color: var(--primary-blue);">Dr. Sarah Smith</button>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="quickDemoLogin('DR_RAO', '1234')" style="border-color: var(--primary-blue); color: var(--primary-blue);">Dr. Rajesh Rao</button>
-                    </div>
-                </div>
+            <div style="text-align: center;">
+                <a href="landing.html" style="font-size: 13.5px; color: var(--text-secondary); text-decoration: none; font-weight: 500;">
+                    ← Back to Home Page
+                </a>
             </div>
         </div>
     </div>
 
     <!-- Scripts -->
-    <script src="js/native-bridge.js"></script>
     <script src="js/firebase-cloud.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
-    <script>
-        (function() {
-            const tabIn = document.getElementById("tab-signin-btn");
-            const tabUp = document.getElementById("tab-signup-btn");
-            const formIn = document.getElementById("login-form");
-            const formUp = document.getElementById("signup-form");
-            const heading = document.getElementById("auth-heading");
-            const sub = document.getElementById("auth-subheading");
-            const errAlert = document.getElementById("login-error-alert");
-            const roleSelect = document.getElementById("signup-role");
-            const patientExtra = document.getElementById("signup-patient-extra");
-            const doctorExtra = document.getElementById("signup-doctor-extra");
-            const ageWrap = document.getElementById("signup-patient-age-wrap");
-            const demoToggle = document.getElementById("toggle-demo-panel-btn");
-            const demoPanel = document.getElementById("demo-accounts-panel");
-            const demoChevron = document.getElementById("demo-chevron");
-
-            tabIn.addEventListener("click", () => {
-                tabIn.classList.add("active");
-                tabUp.classList.remove("active");
-                formIn.style.display = "block";
-                formUp.style.display = "none";
-                heading.textContent = "Welcome back";
-                sub.textContent = "Access your personal health vault & care schedule";
-                errAlert.style.display = "none";
-            });
-
-            tabUp.addEventListener("click", () => {
-                tabUp.classList.add("active");
-                tabIn.classList.remove("active");
-                formIn.style.display = "none";
-                formUp.style.display = "block";
-                heading.textContent = "Create your account";
-                sub.textContent = "Set up your private MediTrack profile in seconds";
-                errAlert.style.display = "none";
-            });
-
-            roleSelect.addEventListener("change", () => {
-                const isDoc = roleSelect.value === "Doctor";
-                patientExtra.style.display = isDoc ? "none" : "grid";
-                ageWrap.style.display = isDoc ? "none" : "flex";
-                doctorExtra.style.display = isDoc ? "flex" : "none";
-            });
-
-            demoToggle.addEventListener("click", () => {
-                const open = demoPanel.style.display === "block";
-                demoPanel.style.display = open ? "none" : "block";
-                demoChevron.textContent = open ? "▾" : "▴";
-            });
-
-            window.quickDemoLogin = function(userId, pass) {
-                tabIn.click();
-                fillDemoLogin(userId, pass);
-                formIn.dispatchEvent(new Event("submit"));
-            };
-        })();
-    </script>
 </body>
 </html>

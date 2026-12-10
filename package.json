@@ -1,6 +1,6 @@
 {
-  "name": "meditrack-app",
-  "version": "2.5.0",
+  "name": "medinexa",
+  "version": "2.4.0",
   "description": "MediNexa / MediTrack — Modern Health Tracker with Dual Patient/Doctor Portals, AI/ML Microservices, and Google Cloud Run REST API Backend",
   "main": "server/server.js",
   "scripts": {
@@ -24,11 +24,7 @@
   "license": "MIT",
   "dependencies": {
     "@capacitor/android": "^9.1.1",
-    "@capacitor/app": "^9.0.2",
-    "@capacitor/core": "^9.1.1",
-    "@capacitor/haptics": "^9.0.0",
-    "@capacitor/splash-screen": "^9.0.2",
-    "@capacitor/status-bar": "^9.0.2"
+    "@capacitor/core": "^9.1.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.1"
