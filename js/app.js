@@ -358,6 +358,97 @@ function initMobileSidebar() {
     }
 }
 
+function initMobileBottomNav() {
+    if (!document.querySelector(".app-layout")) return;
+    if (document.querySelector(".mobile-bottom-nav")) return;
+
+    let currentPath = window.location.pathname.split("/").pop() || "index.html";
+    let currentUser = typeof getCurrentUser === "function" ? getCurrentUser() : null;
+    let isDoctor = currentUser && currentUser.role === "doctor";
+
+    const navItems = isDoctor
+        ? [
+            { href: "doctor.html", label: "Portal", icon: `<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/>` },
+            { href: "ai-services.html", label: "AI & OCR", icon: `<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>` },
+            { href: "history.html", label: "History", icon: `<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>` },
+            { href: "settings.html", label: "Settings", icon: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` }
+        ]
+        : [
+            { href: "index.html", label: "Home", icon: `<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>` },
+            { href: "medicines.html", label: "Meds", icon: `<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>` },
+            { href: "vitals.html", label: "Vitals", icon: `<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>` },
+            { href: "ai-services.html", label: "AI", icon: `<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>` },
+            { href: "settings.html", label: "Settings", icon: `<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` }
+        ];
+
+    const nav = document.createElement("nav");
+    nav.className = "mobile-bottom-nav";
+    nav.setAttribute("aria-label", "Mobile navigation");
+    nav.innerHTML = navItems.map(item => `
+        <a href="${item.href}" class="mobile-bottom-nav-item ${currentPath === item.href ? "active" : ""}">
+            <svg viewBox="0 0 24 24">${item.icon}</svg>
+            <span>${item.label}</span>
+        </a>
+    `).join("");
+
+    document.body.appendChild(nav);
+}
+
+function initPWAAndInstallPrompt() {
+    const isCapacitor = typeof window.Capacitor !== "undefined";
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    if ("serviceWorker" in navigator && !isCapacitor && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    if (isCapacitor || isStandalone) return;
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (sessionStorage.getItem("pwa_dismissed") === "1") return;
+
+        let banner = document.getElementById("pwa-install-banner");
+        if (!banner) {
+            banner = document.createElement("div");
+            banner.id = "pwa-install-banner";
+            banner.className = "pwa-install-banner";
+            banner.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="brand-logo-sq" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;">
+                        <svg class="icon-svg sm" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-weight:700;font-size:13.5px;">Install MediTrack App</div>
+                        <div style="font-size:11.5px;color:var(--text-secondary);">Offline access &amp; home screen shortcut</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                    <button id="pwa-dismiss-btn" class="btn btn-outline btn-sm" style="padding:6px 10px;min-height:36px;">Later</button>
+                    <button id="pwa-install-btn" class="btn btn-primary btn-sm" style="padding:6px 12px;min-height:36px;">Install</button>
+                </div>
+            `;
+            document.body.appendChild(banner);
+
+            document.getElementById("pwa-dismiss-btn").addEventListener("click", () => {
+                banner.classList.remove("visible");
+                sessionStorage.setItem("pwa_dismissed", "1");
+            });
+
+            document.getElementById("pwa-install-btn").addEventListener("click", async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                banner.classList.remove("visible");
+            });
+        }
+        banner.classList.add("visible");
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     initThemeToggle();
     let currentUser = getCurrentUser();
@@ -367,6 +458,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     highlightActiveNav();
     initMobileSidebar();
+    initMobileBottomNav();
+    initPWAAndInstallPrompt();
     initScrollableBackground();
     initScrollReveal();
 });

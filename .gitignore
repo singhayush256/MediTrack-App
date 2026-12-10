@@ -22,7 +22,11 @@ server/node_modules/
 # Build output
 dist/
 build/
+www/
 coverage/
+android/.gradle/
+android/app/build/
+android/local.properties
 
 # Temporary files
 *.tmp

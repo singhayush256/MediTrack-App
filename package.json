@@ -5,7 +5,10 @@
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
-    "dev": "nodemon server/server.js"
+    "dev": "nodemon server/server.js",
+    "build:web": "node scripts/prepare-web.js",
+    "mobile:sync": "npm run build:web && npx cap sync android",
+    "mobile:open": "npx cap open android"
   },
   "keywords": [
     "health-tracker",
@@ -18,5 +21,12 @@
     "firebase"
   ],
   "author": "Ayush Singh",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  }
 }
